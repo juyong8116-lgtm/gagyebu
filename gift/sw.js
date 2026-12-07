@@ -1,7 +1,7 @@
 // 경조사비 앱: 인터넷이 안 되는 곳(식장·장례식장 지하 등)에서도 열리도록 화면 파일을 보관.
 // 기록은 이 파일과 상관없이 기기(브라우저) 안에만 저장됩니다.
-const CACHE = 'gift-app-v2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'gift-app-v3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './template.xlsx'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

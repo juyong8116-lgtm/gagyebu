@@ -114,6 +114,19 @@ h2{font-size:1.2rem;margin:0 0 14px}
 .bkpaste summary{cursor:pointer;color:var(--accent-dark)}
 .bkpaste ol{margin:8px 0;padding-left:20px;color:var(--muted)}
 .bkpaste textarea{width:100%;font:inherit;font-size:.8rem;border:1px solid #c9d1c0;border-radius:8px;padding:8px;margin:6px 0;background:#fff;color:var(--ink)}
+/* 엑셀 불러오기 */
+.ximp{border:1px solid #cfdcb3;background:var(--accent-soft);border-radius:10px;padding:14px;margin:0 0 12px}
+.ximp h3{font-size:.95rem;margin:0 0 6px}
+.ximp .xsum{font-size:.88rem;margin:0 0 10px}
+.ximp .xsum .pin{color:var(--income);font-weight:700}.ximp .xsum .pout{color:var(--expense);font-weight:700}
+.ximp .field label b{color:var(--accent-dark)}
+.xprev{list-style:none;margin:10px 0 0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:.78rem;color:var(--muted)}
+.xprev li{padding:2px 0;border-bottom:1px dashed var(--line)}.xprev li:last-child{border-bottom:0}
+.xprev li b{color:var(--ink)}
+.xskip{font-size:.8rem;color:var(--expense);margin:8px 0 0}
+.xskip:empty{display:none}
+.ximp .btns{margin-top:12px}
+.gnote a{color:var(--accent-dark);font-weight:700}
 .tip{background:#fff8ee;border:1px solid #e0c9a8;border-radius:10px;padding:10px 12px;font-size:.85rem;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
 .tip p{margin:0;flex:1}
 .tip button{border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;padding:0 2px}
@@ -177,12 +190,25 @@ h2{font-size:1.2rem;margin:0 0 14px}
         <button class="link small" type="button" id="gCsv">엑셀(CSV) 내려받기</button>
         <button class="link small" type="button" id="gBackup">백업 내려받기</button>
         <label class="link small filepick" for="gRestore">백업 불러오기<input type="file" id="gRestore" class="vh"></label>
+        <label class="link small filepick" for="xFile">엑셀 불러오기<input type="file" id="xFile" class="vh"></label>
+      </div>
+      <div class="ximp" id="xImp" hidden>
+        <h3>엑셀 불러오기 확인</h3>
+        <p class="xsum" id="xSum"></p>
+        <div class="form">
+          <div class="field" id="xKindF"><label for="xKind">구분이 빈 <b id="xKindN"></b>줄은</label><select id="xKind"><option value="in">받은 돈</option><option value="out">낸 돈</option></select></div>
+          <div class="field" id="xDateF"><label for="xDate">일자가 빈 <b id="xDateN"></b>줄의 일자(행사일)</label><input id="xDate" type="date"></div>
+          <div class="field" id="xWhatF"><label for="xWhat">내역이 빈 <b id="xWhatN"></b>줄의 내역</label><input id="xWhat" list="gWhats" maxlength="40" placeholder="예: 부의금"></div>
+        </div>
+        <ul class="xprev" id="xPrev"></ul>
+        <p class="xskip" id="xSkip"></p>
+        <div class="btns"><button class="primary" type="button" id="xGo">합치기</button><button class="link" type="button" id="xCancel">취소</button></div>
       </div>
       <div class="gwrap" id="gDWrap"><table class="gsheet">
         <thead><tr><th>이름</th><th>소속</th><th>일자</th><th>구분</th><th>내역</th><th class="r">금액</th><th class="r">누계액(인별·구분별)</th><th class="r"><span class="sr">관리</span></th></tr></thead>
         <tbody id="gBody"></tbody>
       </table></div>
-      <p class="gnote">경조사비는 이 아이폰(브라우저) 안에만 보관되고 밖으로 보내지 않습니다. 기기 교체나 앱 삭제에 대비해 가끔 <b>백업 내려받기</b> → 「파일에 저장」으로 보관하세요. 백업을 불러오면 기존 기록에 합쳐지고 같은 기록은 한 번만 남습니다. 가계부의 백업 파일도 그대로 불러올 수 있습니다.<span class="bkstate" id="bkState"></span></p>
+      <p class="gnote">경조사비는 이 아이폰(브라우저) 안에만 보관되고 밖으로 보내지 않습니다. 기기 교체나 앱 삭제에 대비해 가끔 <b>백업 내려받기</b> → 「파일에 저장」으로 보관하세요. 백업을 불러오면 기존 기록에 합쳐지고 같은 기록은 한 번만 남습니다. 가계부의 백업 파일도 그대로 불러올 수 있습니다. 큰 행사는 엑셀 <a href="template.xlsx" download="경조사비_양식.xlsx">빈 양식</a>에 정리한 뒤 <b>엑셀 불러오기</b>로 합치세요(.xlsx·CSV, 첫 줄에 이름·금액 칸 필수).<span class="bkstate" id="bkState"></span></p>
       <details class="bkpaste">
         <summary>파일이 선택되지 않을 때: 백업 내용을 복사·붙여넣어 옮기기</summary>
         <ol>
@@ -458,6 +484,185 @@ $('bkPasteGo').onclick = () => {
   const t = $('bkPaste').value.trim();
   if (!t) return setMsg(gMsg, '붙여넣은 내용이 없습니다.');
   if (importText(t, '붙여넣은 내용')) $('bkPaste').value = '';
+};
+
+// ===== 엑셀 불러오기 (.xlsx · CSV) =====
+// 한 줄 = 기록 하나. 첫 줄(제목 줄)의 칸 이름으로 찾으므로 칸 순서는 자유, 다른 칸은 무시
+const XH = {
+  name:['이름', '성명', '성함'],
+  org:['소속', '관계', '단체', '직장'],
+  date:['일자', '날짜', '일시', '경조일', '행사일'],
+  kind:['구분', '받은돈/낸돈', '종류'],
+  what:['내역', '내용', '경조사', '사유', '항목'],
+  amount:['금액', '조의금', '축의금', '부의금', '경조사비']
+};
+const normH = s => String(s ?? '').replace(/\(.*?\)|\s/g, '');
+function findHeader(rows){
+  for (let i = 0; i < Math.min(rows.length, 30); i++){
+    const map = {};
+    (rows[i] || []).forEach((c, j) => {
+      const h = normH(c);
+      for (const [k, al] of Object.entries(XH)){ const rank = al.indexOf(h); if (rank >= 0 && (!map[k] || rank < map[k].rank)) map[k] = {j, rank}; }
+    });
+    if (map.name && map.amount) return {row:i, col:Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.j]))};
+  }
+  return null;
+}
+// 일자: 2026-12-20 · 2026.12.20 · 2026/12/20 · 2026년 12월 20일 · 엑셀 날짜 칸
+function xDate(v){
+  if (typeof v === 'number') return v > 1 && v < 2958466 ? new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5).toISOString().slice(0, 10) : '';
+  const m = String(v ?? '').match(/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return '';
+  return `${m[1]}-${p2(+m[2])}-${p2(+m[3])}`;
+}
+// 금액: 100000 · 100,000 · 100,000원 · 10만 · 10만5천
+function xAmt(v){
+  if (typeof v === 'number') return v >= 0 ? Math.round(v) : NaN;
+  const s = String(v ?? '').replace(/[\s,원₩]/g, '');
+  if (/^\d+(\.0+)?$/.test(s)) return Math.round(Number(s));
+  const m = s.match(/^(\d+)만(?:(\d+)천)?(\d*)$/);
+  return m ? Number(m[1]) * 10000 + Number(m[2] || 0) * 1000 + Number(m[3] || 0) : NaN;
+}
+const xKind = v => { const s = normH(v); return /받|수입/.test(s) ? 'in' : /낸|냄|지출|지급|보냄|보낸/.test(s) ? 'out' : ''; };
+const xText = v => String(v ?? '').trim();
+function xRecords(rows){
+  const h = findHeader(rows); if (!h) return null;
+  const get = (r, k) => h.col[k] === undefined ? '' : r[h.col[k]];
+  const recs = [], skip = [];
+  for (let i = h.row + 1; i < rows.length; i++){
+    const r = rows[i] || [];
+    if (r.every(c => xText(c) === '')) continue;
+    const name = xText(get(r, 'name')), raw = get(r, 'amount');
+    if (/소계$|^(계|합계|총계|총합계)$/.test(name)) continue;   // 소계·합계 줄
+    if (!name){ if (xText(raw)) skip.push(`${i + 1}행: 이름 없음`); continue; }
+    const amount = xAmt(raw);
+    if (!(amount >= 0)){ skip.push(`${i + 1}행 ${name}: 금액 「${xText(raw) || '빈칸'}」`); continue; }
+    recs.push({name, org:xText(get(r, 'org')), date:xDate(get(r, 'date')), kind:xKind(get(r, 'kind')), what:xText(get(r, 'what')), amount});
+  }
+  return {recs, skip};
+}
+function parseCSV(text){
+  const head = text.split(/\r?\n/).slice(0, 5).join('\n');
+  const delim = [',', '\t', ';'].sort((a, b) => head.split(b).length - head.split(a).length)[0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"' && cell === '') q = true;
+    else if (c === delim){ row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+// CSV 글자: UTF-8이 아니면 한국어 윈도우 엑셀의 기본(EUC-KR)으로 읽음
+function decodeText(buf){
+  try { return new TextDecoder('utf-8', {fatal:true}).decode(buf).replace(/^﻿/, ''); }
+  catch(e){ try { return new TextDecoder('euc-kr').decode(buf); } catch(e2){ return new TextDecoder().decode(buf); } }
+}
+// .xlsx(압축된 XML)를 직접 읽어 첫 번째 시트를 [행][열] 배열로
+async function readXlsx(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if (eocd < 0) throw new Error('zip');
+  const files = {}; let p = dv.getUint32(eocd + 16, true);
+  for (let k = dv.getUint16(eocd + 10, true); k > 0 && dv.getUint32(p, true) === 0x02014b50; k--){
+    const nl = dv.getUint16(p + 28, true);
+    files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = {method:dv.getUint16(p + 10, true), size:dv.getUint32(p + 20, true), off:dv.getUint32(p + 42, true)};
+    p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  const read = async name => {
+    const f = files[name]; if (!f) return null;
+    const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u8.subarray(start, start + f.size);
+    if (f.method === 0) return dec.decode(data);
+    if (f.method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('inflate');
+    return dec.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  };
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  let sheetPath = 'xl/worksheets/sheet1.xml';
+  const wb = await read('xl/workbook.xml'), rels = await read('xl/_rels/workbook.xml.rels');
+  if (wb && rels){
+    const s = xml(wb).getElementsByTagName('sheet')[0];
+    const rid = s && (s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+    const rel = [...xml(rels).getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid);
+    if (rel){ const t = rel.getAttribute('Target'); sheetPath = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); }
+  }
+  const ss = await read('xl/sharedStrings.xml');
+  const shared = ss ? [...xml(ss).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const sheet = await read(sheetPath); if (!sheet) throw new Error('sheet');
+  const rows = [];
+  for (const row of xml(sheet).getElementsByTagName('row')){
+    const cells = []; let ci = 0;
+    for (const c of row.getElementsByTagName('c')){
+      const ref = (c.getAttribute('r') || '').match(/^[A-Z]+/);
+      if (ref) ci = [...ref[0]].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]?.textContent;
+      cells[ci++] = t === 's' ? shared[+v] ?? '' : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('')
+        : t === 'str' || t === 'e' ? v ?? '' : t === 'b' ? (v === '1' ? 'TRUE' : 'FALSE') : v !== undefined && v !== '' ? Number(v) : '';
+    }
+    rows[(+row.getAttribute('r') || rows.length + 1) - 1] = cells;
+  }
+  return Array.from(rows, r => r || []);
+}
+let XPEND = null;
+function xFinal(){
+  const k = $('xKind').value, dt = $('xDate').value, w = $('xWhat').value.trim(), now = Date.now();
+  return XPEND.recs.map((r, i) => ({...r, kind:r.kind || k, date:r.date || dt || '', what:r.what || w || '경조사비', created:now + i}));
+}
+function renderXImp(){
+  const list = xFinal(), ins = list.filter(g => g.kind === 'in'), outs = list.filter(g => g.kind === 'out');
+  const n = key => XPEND.recs.filter(r => !r[key]).length;
+  $('xSum').innerHTML = `「${esc(XPEND.file)}」에서 <b>${list.length}건</b>을 읽었습니다 · <span class="pin">받은 돈 ${ins.length}건 ${won(sumOf(ins))}</span> · <span class="pout">낸 돈 ${outs.length}건 ${won(sumOf(outs))}</span>`;
+  [['kind', 'xKindF', 'xKindN'], ['date', 'xDateF', 'xDateN'], ['what', 'xWhatF', 'xWhatN']].forEach(([k, f, nEl]) => { const c = n(k); $(f).hidden = !c; $(nEl).textContent = c; });
+  $('xPrev').innerHTML = list.slice(0, 5).map(g => `<li><b>${esc(pLabel(g))}</b> · ${g.date || '일자 없음'} · ${G_LABEL[g.kind]} · ${esc(g.what)} · ${won(g.amount)}</li>`).join('')
+    + (list.length > 5 ? `<li>… 외 ${list.length - 5}건</li>` : '');
+  const sk = XPEND.skip;
+  $('xSkip').textContent = sk.length ? `빼는 줄 ${sk.length}개(이름이나 금액이 없음): ${sk.slice(0, 6).join(', ')}${sk.length > 6 ? ` 외 ${sk.length - 6}개` : ''}` : '';
+}
+['xKind', 'xDate', 'xWhat'].forEach(id => $(id).addEventListener('input', renderXImp));
+$('xKind').addEventListener('change', renderXImp);
+$('xFile').onchange = async () => {
+  const input = $('xFile'), f = input.files && input.files[0]; if (!f) return;
+  input.value = '';
+  let buf;
+  try { buf = await f.arrayBuffer(); }
+  catch(e){ try { buf = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsArrayBuffer(f); }); }
+    catch(e2){ return setMsg(gMsg, '파일을 열지 못했습니다.'); } }
+  const b = new Uint8Array(buf, 0, Math.min(8, buf.byteLength));
+  let rows;
+  try {
+    if (b[0] === 0x50 && b[1] === 0x4b) rows = await readXlsx(buf);
+    else if (b[0] === 0xd0 && b[1] === 0xcf) return setMsg(gMsg, `「${f.name}」은 예전 엑셀 형식(.xls)이거나 문서보안이 걸린 파일이라 읽을 수 없습니다. 엑셀에서 「다른 이름으로 저장 → Excel 통합 문서(.xlsx)」 또는 「CSV UTF-8」로 저장해 다시 불러오세요.`);
+    else {
+      const text = decodeText(buf);
+      if (/^\s*[{[]/.test(text)) return importText(text, `「${f.name}」`);   // 백업 파일을 고른 경우
+      rows = parseCSV(text);
+    }
+  } catch(e){ return setMsg(gMsg, `「${f.name}」을 읽지 못했습니다. 엑셀에서 .xlsx 또는 「CSV UTF-8」로 저장해 다시 불러오세요.`); }
+  const got = xRecords(rows);
+  if (!got) return setMsg(gMsg, `「${f.name}」에서 제목 줄을 찾지 못했습니다. 첫 줄에 「이름」과 「금액」 칸이 있어야 합니다(빈 양식 참고).`);
+  if (!got.recs.length) return setMsg(gMsg, `「${f.name}」에서 불러올 줄이 없습니다.${got.skip.length ? ' 빼는 줄: ' + got.skip.slice(0, 6).join(', ') : ''}`);
+  XPEND = {...got, file:f.name};
+  // 같은 파일을 다시 불러올 때는 지난번에 채운 값 그대로(다르게 채우면 같은 기록이 두 번 들어가므로)
+  const last = (META.ximp || {})[f.name] || {};
+  $('xKind').value = last.kind || 'in'; $('xDate').value = last.date || ''; $('xWhat').value = last.what || '';
+  setMsg(gMsg, ''); renderXImp(); $('xImp').hidden = false; $('xImp').scrollIntoView({block:'start', behavior:'smooth'});
+};
+$('xCancel').onclick = () => { XPEND = null; $('xImp').hidden = true; };
+$('xGo').onclick = () => {
+  if (!XPEND) return;
+  const list = xFinal(), file = XPEND.file, skipped = XPEND.skip.length;
+  const added = mergeGifts(list);
+  if (!saveGifts()) return;
+  META.ximp = {...(META.ximp || {}), [file]:{kind:$('xKind').value, date:$('xDate').value, what:$('xWhat').value.trim()}}; saveMeta();
+  XPEND = null; $('xImp').hidden = true; renderGifts();
+  setMsg(gMsg, `「${file}」에서 새 기록 ${added}건을 합쳤습니다.`
+    + (list.length - added ? ` 이미 있는 같은 기록 ${list.length - added}건은 건너뛰었습니다.` : '')
+    + (skipped ? ` 이름·금액이 없는 ${skipped}줄은 뺐습니다.` : '') + ` (전체 ${GIFTS.length}건)`, true);
+  toast(`새 기록 ${added}건을 합쳤습니다.`);
+  gMsg.scrollIntoView({block:'center'});
 };
 
 // ===== 홈 화면 추가 안내 =====
