@@ -66,7 +66,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .cover .lead { color: rgba(255,255,255,.88); }
 .cover .caption { color: rgba(255,255,255,.85); }
 
-.eyebrow { font-size: 10.5pt; font-weight: 700; color: var(--c-accent); }
+.eyebrow { font-size: 10.5pt; font-weight: 700; color: var(--c-accent-text); }
 h1 { font-size: 21pt; font-weight: 800; line-height: 1.3; color: var(--c-primary); }
 h2 { font-size: 15pt; font-weight: 700; line-height: 1.4; color: var(--c-primary); }
 h3 { font-size: 12.5pt; font-weight: 700; line-height: 1.45; }
@@ -104,7 +104,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <!-- 본문 페이지 -->
   <section class="page">
     <div class="running-head"><span>보고서 제목</span><span>1. 요약</span></div>
-    <h1>1. 요약</h1>
+    <div class="eyebrow">1. 요약</div>
+    <h1>한 문장으로 쓴 이 장의 결론</h1>
     <div class="cols-3">
       <div class="callout kpi"><div class="num">42%</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
       <div class="callout kpi"><div class="num">3.2배</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
