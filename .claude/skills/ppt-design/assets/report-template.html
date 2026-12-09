@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-langs="ko en ja zh vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>보고서 제목</title>
+<title data-en="Report title" data-ja="報告書タイトル" data-zh="报告标题" data-vi="Tiêu đề báo cáo">보고서 제목</title>
 <style>
 /* =====================================================================
    1. 규격·표시 엔진 (A4 세로, 210×297mm) — 수정하지 말 것
@@ -29,6 +29,35 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* =====================================================================
+   1-3. 언어 엔진 — 수정하지 말 것
+   기본은 한국어. <html data-langs="ko en ja zh vi"> 에 적은 언어를 오른쪽 아래 선택 상자에서 고른다.
+   글자를 담은 요소에 data-en / data-ja / data-zh / data-vi 로 번역을 단다 (SKILL.md '언어' 참고).
+   언어가 바뀌면 아래 값으로 글꼴·제목 크기·줄 간격·줄바꿈이 그 언어에 맞게 바뀐다.
+     --hs 제목 배율 · --lh 줄 간격 배율 · --head-track 제목 자간 · --head-weight 제목 굵기
+   ===================================================================== */
+:root { --hs: 1; --lh: 1; --head-track: 0; --head-weight: 800; }
+html:lang(en) { --font: "Pretendard", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+                --hs: .94; --lh: .96; --head-track: -.01em; }
+html:lang(vi) { --font: "Inter", "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+                --hs: .92; --lh: 1.04; --head-track: -.005em; }
+html:lang(ja) { --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+                --hs: .96; --lh: 1.05; --head-weight: 700; }
+html:lang(zh) { --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+                --hs: .96; --lh: 1.05; --head-weight: 700; }
+/* 한국어는 어절 단위(keep-all)로, 일본어·중국어는 글자 단위로 줄을 바꾼다 (keep-all 이면 줄이 안 바뀌어 넘친다) */
+html:lang(ja) .page, html:lang(zh) .page { word-break: normal; line-break: strict; }
+html:lang(ja) :is(h1, h2, h3, .cover-title) { font-feature-settings: "palt"; }
+:is(h1, h2, h3, .cover-title) { text-wrap: balance; }
+:is(p, li, .lead) { text-wrap: pretty; }
+/* 오른쪽 아래 도구 상자 (언어 선택·발표) — 인쇄에는 나오지 않는다 */
+.toolbar { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; gap: 8px; }
+.toolbar > button, .toolbar > select { border: 0; border-radius: 999px; padding: 10px 18px; font: 600 14px/1.2 system-ui, sans-serif;
+                                       background-color: #111; color: #fff; cursor: pointer; opacity: .85; }
+.toolbar > select { -webkit-appearance: none; appearance: none; padding-right: 34px; background-repeat: no-repeat; background-position: right 14px center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23fff'/%3E%3C/svg%3E"); }
+@media print { .toolbar { display: none !important; } }
+
+/* =====================================================================
    2. 디자인 토큰 — 자료의 주제에 맞게 값만 바꿀 것
    ===================================================================== */
 :root {
@@ -49,7 +78,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
    ===================================================================== */
 .page { background: var(--c-bg); color: var(--c-text); font-family: var(--font);
         padding: var(--pad-top) var(--pad-x) var(--pad-bottom); display: flex; flex-direction: column; gap: var(--gap);
-        font-size: 11pt; line-height: 1.75; word-break: keep-all; overflow-wrap: break-word; }
+        font-size: 11pt; line-height: calc(1.75 * var(--lh)); word-break: keep-all; overflow-wrap: break-word; }
 .page:not(.no-number)::after { content: "- " counter(pg) " -"; position: absolute; left: 0; right: 0; bottom: 10mm;
                                text-align: center; font-size: 9.5pt; color: var(--c-muted); }
 /* 배경 그림: 페이지 안 첫 요소로 <div class="page-bg" aria-hidden="true">SVG</div>, 옅기는 --bg-opacity */
@@ -62,15 +91,15 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .page.cover { background: var(--c-primary); color: #FFFFFF; justify-content: flex-end; padding-bottom: 40mm; }
 .cover .cover-title { color: #FFFFFF; }
 .cover .eyebrow { color: #FFFFFF; }
-.cover-title { font-size: 32pt; font-weight: 800; line-height: 1.25; }
+.cover-title { font-size: calc(32pt * var(--hs)); font-weight: var(--head-weight); line-height: 1.25; letter-spacing: var(--head-track); }
 .cover .lead { color: rgba(255,255,255,.88); }
 .cover .caption { color: rgba(255,255,255,.85); }
 
 .eyebrow { font-size: 10.5pt; font-weight: 700; color: var(--c-accent-text); }
-h1 { font-size: 21pt; font-weight: 800; line-height: 1.3; color: var(--c-primary); }
-h2 { font-size: 15pt; font-weight: 700; line-height: 1.4; color: var(--c-primary); }
-h3 { font-size: 12.5pt; font-weight: 700; line-height: 1.45; }
-.lead { font-size: 13pt; line-height: 1.6; color: var(--c-muted); }
+h1 { font-size: calc(21pt * var(--hs)); font-weight: var(--head-weight); line-height: calc(1.3 * var(--lh)); letter-spacing: var(--head-track); color: var(--c-primary); }
+h2 { font-size: calc(15pt * var(--hs)); font-weight: 700; line-height: calc(1.4 * var(--lh)); color: var(--c-primary); }
+h3 { font-size: calc(12.5pt * var(--hs)); font-weight: 700; line-height: calc(1.45 * var(--lh)); }
+.lead { font-size: 13pt; line-height: calc(1.6 * var(--lh)); color: var(--c-muted); }
 section.block > * + * { margin-top: 2.5mm; }
 ul, ol { padding-left: 1.3em; } li + li { margin-top: 1mm; }
 .muted { color: var(--c-muted); }
@@ -79,8 +108,9 @@ ul, ol { padding-left: 1.3em; } li + li { margin-top: 1mm; }
 
 .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
 .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.cols-2 > *, .cols-3 > * { min-width: 0; } /* 긴 번역이 칸을 밀어내지 않게 */
 .callout { background: var(--c-surface); border-radius: 3mm; padding: 5mm 6mm; }
-.kpi .num { font-size: 24pt; font-weight: 800; line-height: 1.15; color: var(--c-accent); }
+.kpi .num { font-size: 24pt; font-weight: 800; line-height: 1.15; color: var(--c-accent); white-space: nowrap; }
 .kpi .label { font-size: 10.5pt; font-weight: 700; }
 table { width: 100%; border-collapse: collapse; font-size: 10pt; line-height: 1.5; }
 th, td { text-align: left; padding: 2mm 2.5mm; border-bottom: 0.3mm solid var(--c-line); }
@@ -95,40 +125,94 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   <!-- 표지 -->
   <section class="page cover no-number">
-    <div class="eyebrow">문서 분류 · 2026. 12.</div>
-    <h1 class="cover-title">보고서 제목</h1>
-    <p class="lead">한 줄 요약 문장</p>
-    <p class="caption">작성 부서 · 작성자</p>
+    <div class="eyebrow" data-en="Document type · Dec 2026" data-ja="文書分類 · 2026年12月" data-zh="文件类别 · 2026年12月" data-vi="Loại tài liệu · 12/2026">문서 분류 · 2026. 12.</div>
+    <h1 class="cover-title" data-en="Report title" data-ja="報告書タイトル" data-zh="报告标题" data-vi="Tiêu đề báo cáo">보고서 제목</h1>
+    <p class="lead" data-en="One-line summary" data-ja="一行の要約" data-zh="一句话摘要" data-vi="Tóm tắt một dòng">한 줄 요약 문장</p>
+    <p class="caption" data-en="Department · Author" data-ja="作成部署 · 作成者" data-zh="编写部门 · 作者" data-vi="Bộ phận · Người soạn">작성 부서 · 작성자</p>
   </section>
 
   <!-- 본문 페이지 -->
   <section class="page">
-    <div class="running-head"><span>보고서 제목</span><span>1. 요약</span></div>
-    <div class="eyebrow">1. 요약</div>
-    <h1>한 문장으로 쓴 이 장의 결론</h1>
+    <div class="running-head"><span data-en="Report title" data-ja="報告書タイトル" data-zh="报告标题" data-vi="Tiêu đề báo cáo">보고서 제목</span><span data-en="1. Summary" data-ja="1. 要約" data-zh="1. 摘要" data-vi="1. Tóm tắt">1. 요약</span></div>
+    <div class="eyebrow" data-en="1. Summary" data-ja="1. 要約" data-zh="1. 摘要" data-vi="1. Tóm tắt">1. 요약</div>
+    <h1 data-en="This chapter's conclusion in one sentence" data-ja="この章の結論を一文で" data-zh="用一句话写出本章结论" data-vi="Kết luận của chương trong một câu">한 문장으로 쓴 이 장의 결론</h1>
     <div class="cols-3">
-      <div class="callout kpi"><div class="num">42%</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
-      <div class="callout kpi"><div class="num">3.2배</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
-      <div class="callout kpi"><div class="num">1위</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
+      <div class="callout kpi"><div class="num">42%</div><div class="label" data-en="Metric name" data-ja="指標名" data-zh="指标名称" data-vi="Tên chỉ số">지표 이름</div><div class="caption" data-en="Basis or source" data-ja="基準・出典" data-zh="基准或来源" data-vi="Cơ sở hoặc nguồn">기준 또는 출처</div></div>
+      <div class="callout kpi"><div class="num" data-en="3.2×" data-ja="3.2倍" data-zh="3.2倍" data-vi="3,2 lần">3.2배</div><div class="label" data-en="Metric name" data-ja="指標名" data-zh="指标名称" data-vi="Tên chỉ số">지표 이름</div><div class="caption" data-en="Basis or source" data-ja="基準・出典" data-zh="基准或来源" data-vi="Cơ sở hoặc nguồn">기준 또는 출처</div></div>
+      <div class="callout kpi"><div class="num" data-en="No. 1" data-ja="1位" data-zh="第1名" data-vi="Hạng 1">1위</div><div class="label" data-en="Metric name" data-ja="指標名" data-zh="指标名称" data-vi="Tên chỉ số">지표 이름</div><div class="caption" data-en="Basis or source" data-ja="基準・出典" data-zh="基准或来源" data-vi="Cơ sở hoặc nguồn">기준 또는 출처</div></div>
     </div>
     <section class="block">
-      <h2>1.1 배경</h2>
-      <p>본문 문단. 한 문단에 한 가지 생각을 담고, 문단 사이에는 여백을 둔다.</p>
+      <h2 data-en="1.1 Background" data-ja="1.1 背景" data-zh="1.1 背景" data-vi="1.1 Bối cảnh">1.1 배경</h2>
+      <p data-en="Body paragraph. Put one idea in each paragraph and leave space between paragraphs." data-ja="本文の段落。1段落に1つの考えを書き、段落の間には余白を置く。" data-zh="正文段落。每段只写一个观点，段落之间留出空白。" data-vi="Đoạn văn bản. Mỗi đoạn một ý, giữa các đoạn có khoảng trống.">본문 문단. 한 문단에 한 가지 생각을 담고, 문단 사이에는 여백을 둔다.</p>
     </section>
     <section class="block">
-      <h2>1.2 주요 결과</h2>
+      <h2 data-en="1.2 Key results" data-ja="1.2 主な結果" data-zh="1.2 主要结果" data-vi="1.2 Kết quả chính">1.2 주요 결과</h2>
       <table>
-        <thead><tr><th>항목</th><th class="num">값</th><th>비고</th></tr></thead>
+        <thead><tr><th data-en="Item" data-ja="項目" data-zh="项目" data-vi="Mục">항목</th><th class="num" data-en="Value" data-ja="値" data-zh="数值" data-vi="Giá trị">값</th><th data-en="Notes" data-ja="備考" data-zh="备注" data-vi="Ghi chú">비고</th></tr></thead>
         <tbody>
-          <tr><td>항목 A</td><td class="num">1,234</td><td>설명</td></tr>
-          <tr><td>항목 B</td><td class="num">567</td><td>설명</td></tr>
+          <tr><td data-en="Item A" data-ja="項目A" data-zh="项目A" data-vi="Mục A">항목 A</td><td class="num">1,234</td><td data-en="Description" data-ja="説明" data-zh="说明" data-vi="Mô tả">설명</td></tr>
+          <tr><td data-en="Item B" data-ja="項目B" data-zh="项目B" data-vi="Mục B">항목 B</td><td class="num">567</td><td data-en="Description" data-ja="説明" data-zh="说明" data-vi="Mô tả">설명</td></tr>
         </tbody>
       </table>
-      <p class="caption">출처: 자료 이름</p>
+      <p class="caption" data-en="Source: data name" data-ja="出典：資料名" data-zh="来源：资料名称" data-vi="Nguồn: tên tài liệu">출처: 자료 이름</p>
     </section>
   </section>
 
 </main>
+<script>
+/* 언어 엔진 — 수정하지 말 것. window.setLang('en') 으로도 바꿀 수 있다 (검사기가 쓴다) */
+(function () {
+  var root = document.documentElement, BASE = 'ko';
+  var LANGS = (root.getAttribute('data-langs') || BASE).trim().split(/\s+/);
+  var NAMES = { ko: '한국어', en: 'English', ja: '日本語', zh: '简体中文', vi: 'Tiếng Việt' };
+  var others = LANGS.filter(function (l) { return l !== BASE; });
+  var items = [], sel = null;
+  if (others.length) document.querySelectorAll('*').forEach(function (el) {
+    if (others.some(function (l) { return el.hasAttribute('data-' + l) || el.hasAttribute('data-label-' + l); }))
+      items.push({ el: el, html: el.innerHTML, label: el.getAttribute('aria-label') });
+  });
+  /* 한 줄로 크게 쓰는 글자(.stat .num, .kpi .num, data-fit)는 상자보다 길면 최대 60%까지 줄여 맞춘다 */
+  function fitText() {
+    document.querySelectorAll('[data-fit], .stat .num, .kpi .num').forEach(function (el) {
+      el.style.fontSize = '';
+      /* 가운데 정렬 카드 안에서는 요소 폭이 글자 폭과 같아지므로, 부모 상자의 안쪽 폭과 비교한다 */
+      var pa = el.parentElement, ps = getComputedStyle(pa);
+      var w = Math.min(el.clientWidth, pa.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)), sw = el.scrollWidth;
+      if (w && sw > w + 1) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * Math.max(0.6, w / sw) + 'px';
+    });
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0) l = BASE;
+    root.lang = l;
+    items.forEach(function (it) {
+      var v = l === BASE ? null : it.el.getAttribute('data-' + l), html = v === null ? it.html : v;
+      if (it.el.innerHTML !== html) it.el.innerHTML = html;
+      if (it.label !== null) {
+        var lb = l === BASE ? null : it.el.getAttribute('data-label-' + l);
+        it.el.setAttribute('aria-label', lb === null ? it.label : lb);
+      }
+    });
+    if (sel) sel.value = l;
+    fitText();
+    dispatchEvent(new CustomEvent('langchange', { detail: l }));
+  }
+  window.setLang = setLang;
+  if (others.length) {
+    var bar = document.querySelector('.toolbar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'toolbar'; document.body.appendChild(bar); }
+    sel = document.createElement('select'); sel.className = 'lang-select'; sel.setAttribute('aria-label', 'Language · 언어');
+    LANGS.forEach(function (l) { var o = document.createElement('option'); o.value = l; o.lang = l; o.textContent = NAMES[l] || l; sel.appendChild(o); });
+    sel.addEventListener('change', function () {
+      setLang(sel.value);
+      try { history.replaceState(null, '', sel.value === BASE ? location.pathname + location.search : '#lang=' + sel.value); } catch (e) {}
+    });
+    bar.insertBefore(sel, bar.firstChild);
+  }
+  var m = /[#&?]lang=([a-z]{2})/.exec(location.hash + location.search);
+  setLang(m ? m[1] : BASE);
+  if (document.fonts) document.fonts.ready.then(fitText);
+})();
+</script>
 <script>
 /* 표시 엔진 — 수정하지 말 것 */
 (function () {
@@ -140,7 +224,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     var p = document.querySelector('.page'); if (!p) return;
     deck.style.setProperty('--scale', Math.min(1, (document.documentElement.clientWidth - 32) / p.offsetWidth));
   }
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit); addEventListener('langchange', fit); fit();
 })();
 </script>
 </body>

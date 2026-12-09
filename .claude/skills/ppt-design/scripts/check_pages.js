@@ -7,7 +7,7 @@
  * 검사 항목
  *   1. 모든 .page 의 크기가 같고 규격(16:9 1280×720 / A4 210×297mm)에 맞는가
  *   2. 페이지 밖으로 나간 요소가 없는가 (.bleed 안의 장식은 제외)
- *   3. 상자 안에서 잘린 글자가 없는가
+ *   3. 상자 안에서 잘린 글자, 카드·상자 밖으로 나간 글자가 없는가
  *   4. 최소 글자 크기: 모든 글자 PPT 18px·보고서 9pt, 본문(p·li) PPT 24px·보고서 11pt
  *      글자와 배경의 명도 대비 (시인성 기준 WCAG AAA: 보통 7:1, 큰 글자 4.5:1)
  *   5. 휴대폰 너비(390px)에서 가로 스크롤이 생기지 않는가
@@ -15,8 +15,10 @@
  *   7. 겹침: 글자끼리 겹치거나 SVG 선(line)이 글자를 가로지르지 않는가
  *   8. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
  *   9. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
+ *  10. 언어: <html data-langs="ko en ja zh vi"> 의 언어마다 1–7 을 다시 검사하고,
+ *      번역이 빠진 글자, 번역 안에 남은 한글, 번역 요소의 중첩, 지원하지 않는 언어 코드를 찾는다
  * 검사와 스크린샷은 '움직임 줄이기' 상태, 곧 등장 효과가 끝난 최종 모습으로 한다.
- * --out 을 주면 페이지마다 page-01.png … 스크린샷을 저장한다.
+ * --out 을 주면 페이지마다 page-01.png …(한국어), page-01-en.png …(다른 언어) 스크린샷을 저장한다.
  * 문제가 있으면 목록을 출력하고 종료 코드 1로 끝난다.
  */
 const path = require("path");
@@ -42,6 +44,49 @@ const pdfPath = opt("--pdf");
   const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await page.goto(url);
   await page.evaluate(() => document.fonts && document.fonts.ready);
+  // 화면에 떠 있는 도구 상자(언어 선택·발표 버튼)는 페이지 스크린샷과 겹침 판정에서 뺀다
+  await page.addStyleTag({ content: ".toolbar { display: none !important; }" });
+
+  // ---- 언어: 번역 누락·중첩 검사 (한국어 상태에서) ----
+  const SUPPORTED = ["ko", "en", "ja", "zh", "vi"];
+  const langs = await page.evaluate(() => (document.documentElement.getAttribute("data-langs") || "ko").trim().split(/\s+/));
+  langs.filter((l) => !SUPPORTED.includes(l)).forEach((l) => issues.push(`지원하지 않는 언어 코드 "${l}" (ko en ja zh vi 중에서 고를 것)`));
+  if (langs[0] !== "ko") issues.push(`data-langs 는 기본 언어 ko 로 시작할 것 (지금: "${langs.join(" ")}")`);
+  const others = langs.filter((l) => l !== "ko" && SUPPORTED.includes(l));
+  if (others.length) {
+    const tr = await page.evaluate((others) => {
+      const out = [];
+      const sel = others.map((l) => `[data-${l}]`).join(",");
+      const t = document.querySelector("title");
+      others.forEach((l) => { if (t && !t.hasAttribute(`data-${l}`)) out.push(`[${l}] 문서 제목 <title> 에 data-${l} 번역이 없음`); });
+      document.querySelectorAll(".page").forEach((p, i) => {
+        const miss = {}, n = i + 1;
+        for (const el of p.querySelectorAll("*")) {
+          if (el.closest(".page-bg, [translate=no]")) continue;
+          const own = [...el.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join("").trim();
+          if (own && /\p{L}/u.test(own)) others.forEach((l) => { if (!el.closest(`[data-${l}]`)) (miss[l] = miss[l] || []).push(own.slice(0, 18)); });
+          if (el.hasAttribute("aria-label") && !el.closest("[aria-hidden=true]") && /\p{L}/u.test(el.getAttribute("aria-label")))
+            others.forEach((l) => { if (!el.hasAttribute(`data-label-${l}`)) (miss[l] = miss[l] || []).push("aria-label: " + el.getAttribute("aria-label").slice(0, 14)); });
+          if (el.matches(sel) && el.querySelector(sel)) out.push(`p${n}: 번역 요소 안에 또 번역 요소가 있음 <${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 18)}" — 번역은 글자만 담은 가장 안쪽 요소에 달 것`);
+          others.forEach((l) => {
+            const v = el.getAttribute(`data-${l}`);
+            if (v === null) return;
+            if (!v.trim()) out.push(`[${l}] p${n}: 번역이 비어 있음 "${el.textContent.trim().slice(0, 18)}"`);
+            else if (/[\uAC00-\uD7A3]/.test(v)) out.push(`[${l}] p${n}: 번역 안에 한글이 남아 있음 "${v.slice(0, 24)}"`);
+          });
+        }
+        Object.entries(miss).forEach(([l, a]) => out.push(`[${l}] p${n}: 번역이 없는 글자 ${a.length}곳 (예: ${a.slice(0, 3).map((x) => `"${x}"`).join(", ")}) — data-${l} 를 달거나, 고유명사면 translate="no"`));
+      });
+      return out;
+    }, others);
+    issues.push(...tr);
+  }
+
+  let r0 = null;
+  for (const lang of langs.filter((l) => SUPPORTED.includes(l))) {
+  const tag = langs.length > 1 ? `[${lang}] ` : "";
+  await page.evaluate((l) => { if (window.setLang) window.setLang(l); }, lang);
+  await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.evaluate(() => document.querySelector(".deck").style.setProperty("--scale", "1"));
 
   const r = await page.evaluate(() => {
@@ -64,6 +109,7 @@ const pdfPath = opt("--pdf");
       const tol = 1;
       const reported = new Set();
       const maxOver = {}; const examples = [];
+      const out_box = [];
       for (const el of p.querySelectorAll("*")) {
         if (el.closest(".bleed, .page-bg")) continue;
         const cs = getComputedStyle(el);
@@ -86,6 +132,21 @@ const pdfPath = opt("--pdf");
           if (er.left < sr.left - tol || er.top < sr.top - tol || er.right > sr.right + tol || er.bottom > sr.bottom + tol)
             out.issues.push(`p${n}: SVG 그림 영역 밖으로 나가 잘림 <${label}> "${text}" — 좌표나 text-anchor 를 고칠 것`);
         }
+        if (ownText && !inSvg) {
+          // 글자가 자기를 감싼 상자(배경색이나 테두리가 있는 카드·상자) 밖으로 나가지 않는가
+          let box = null;
+          for (let a = el.parentElement; a && a !== p; a = a.parentElement) {
+            const as = getComputedStyle(a);
+            const bordered = ["Top", "Right", "Bottom", "Left"].some((k) => parseFloat(as[`border${k}Width`]) > 0 && as[`border${k}Style`] !== "none");
+            if (rgba(as.backgroundColor)[3] > 0.1 || bordered) { box = a; break; }
+          }
+          if (box) {
+            const rg = document.createRange(); rg.selectNodeContents(el);
+            const tr = rg.getBoundingClientRect(), br = box.getBoundingClientRect();
+            const out = Math.max(br.left - tr.left, tr.right - br.right, br.top - tr.top, tr.bottom - br.bottom);
+            if (tr.width && out > 1) out_box.push(`p${n}: 글자가 상자 밖으로 ${Math.round(out)}px 나감 <${label}> "${text}" — 글자를 줄이지 말고 문구를 짧게 하거나 상자를 넓힐 것`);
+          }
+        }
         if (ownText) {
           let fs = parseFloat(cs.fontSize);
           if (inSvg && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) fs *= Math.hypot(m.a, m.b); }
@@ -104,6 +165,7 @@ const pdfPath = opt("--pdf");
           out.issues.push(`p${n}: 상자 안에서 내용이 잘림 <${label}> "${text}"`);
         }
       }
+      out.issues.push(...out_box.slice(0, 5));
       // ---- 겹침: 글자끼리, 또는 SVG 선이 글자를 가로지름 ----
       const boxes = [];
       for (const el of p.querySelectorAll("*")) {
@@ -177,12 +239,14 @@ const pdfPath = opt("--pdf");
     });
     return out;
   });
-  issues.push(...r.issues);
+  issues.push(...r.issues.map((x) => tag + x));
+  r0 = r0 || r;
 
   // ---- 배경 그림이 있는 페이지: 글자 뒤 실제 화면 색으로 대비 측정 ----
   const bgPages = await page.evaluate(() => [...document.querySelectorAll(".page")].map((p, i) => (p.querySelector(".page-bg") ? i : -1)).filter((i) => i >= 0));
   if (bgPages.length) {
     await page.evaluate(() => {
+      if (document.getElementById("__hide_text")) return;
       const st = document.createElement("style"); st.id = "__hide_text"; st.disabled = true;
       st.textContent = ".page *:not(.page-bg):not(.page-bg *) { color: transparent !important; -webkit-text-fill-color: transparent !important; } .page text:not(.page-bg *) { fill: transparent !important; }";
       document.head.appendChild(st); st.sheet.disabled = true;
@@ -226,8 +290,20 @@ const pdfPath = opt("--pdf");
       }
       return out;
     }, { i, b64 });
-    issues.push(...found);
+    issues.push(...found.map((x) => tag + x));
   }
+
+  // ---- 스크린샷 ----
+  if (outDir) {
+    fs.mkdirSync(outDir, { recursive: true });
+    const els = await page.$$(".page");
+    for (let i = 0; i < els.length; i++) {
+      await els[i].screenshot({ path: path.join(outDir, `page-${String(i + 1).padStart(2, "0")}${lang === "ko" ? "" : "-" + lang}.png`) });
+    }
+  }
+  }
+  const r = r0;
+  await page.evaluate(() => window.setLang && window.setLang("ko"));
 
   // ---- 규격 ----
   if (r.pages.length === 0) issues.push("페이지(.page)가 하나도 없음");
@@ -237,15 +313,6 @@ const pdfPath = opt("--pdf");
     if (Math.abs(w - spec.w) > 1 || Math.abs(h - spec.h) > 1)
       issues.push(`p${i + 1}: 크기 ${w}×${h}px 가 ${spec.name} 규격(${Math.round(spec.w)}×${Math.round(spec.h)}px)과 다름`);
   });
-
-  // ---- 스크린샷 ----
-  if (outDir) {
-    fs.mkdirSync(outDir, { recursive: true });
-    const els = await page.$$(".page");
-    for (let i = 0; i < els.length; i++) {
-      await els[i].screenshot({ path: path.join(outDir, `page-${String(i + 1).padStart(2, "0")}.png`) });
-    }
-  }
 
   // ---- 휴대폰 너비 ----
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -265,7 +332,7 @@ const pdfPath = opt("--pdf");
   }
 
   await browser.close();
-  console.log(`${spec.name} · ${r.pages.length}페이지`);
+  console.log(`${spec.name} · ${r.pages.length}페이지 · 언어 ${langs.join(" ")}`);
   if (issues.length) {
     console.log(`문제 ${issues.length}건:`);
     issues.forEach((s) => console.log("  - " + s));
