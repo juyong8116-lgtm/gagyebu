@@ -105,6 +105,8 @@ const pdfPath = opt("--pdf");
         if (!known.includes(kind)) out.issues.push(`p${n}: 알 수 없는 효과 data-anim="${kind}" <${tag}>`);
         if (kind === "draw" && el.getAttribute("pathLength") !== "1") out.issues.push(`p${n}: draw 효과에는 pathLength="1" 이 필요함 <${tag}>`);
         if (kind === "ring" && el.getAttribute("pathLength") !== "100") out.issues.push(`p${n}: ring 효과에는 pathLength="100" 이 필요함 <${tag}>`);
+        if ((kind === "draw" || kind === "ring") && getComputedStyle(el).vectorEffect === "non-scaling-stroke")
+          out.issues.push(`p${n}: ${kind} 효과에 vector-effect="non-scaling-stroke" 를 쓰면 선이 점선처럼 끊김 — 빼거나, 곧은 선은 HTML 막대 + grow-x 로 바꿀 것 <${tag}>`);
         if (el instanceof SVGElement && el.hasAttribute("transform") && ["fade-up", "pop", "grow-x", "grow-y"].includes(kind))
           out.issues.push(`p${n}: <${tag} data-anim="${kind}"> 에 transform 속성이 있어 효과와 충돌함. 위치 이동은 바깥 <g> 로 옮길 것`);
         const st = getComputedStyle(el);
