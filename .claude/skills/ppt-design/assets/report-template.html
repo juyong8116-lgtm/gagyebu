@@ -20,6 +20,8 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .page { width: var(--page-w); height: var(--page-h); overflow: hidden; position: relative;
         transform: scale(var(--scale, 1)); transform-origin: top left;
         box-shadow: 0 4px 20px rgba(0,0,0,.15); counter-increment: pg; }
+/* 휴대폰: 여백과 페이지 사이 간격을 줄여 페이지를 화면 폭 가득 크게 보여 준다 (손가락으로 확대 가능) */
+@media screen and (max-width: 600px) { .deck { gap: 10px; padding: 4px 0 48px; } }
 @media print {
   html, body { background: none; }
   .deck { display: block; padding: 0; }
@@ -222,7 +224,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   });
   function fit() {
     var p = document.querySelector('.page'); if (!p) return;
-    deck.style.setProperty('--scale', Math.min(1, (document.documentElement.clientWidth - 32) / p.offsetWidth));
+    deck.style.setProperty('--scale', Math.min(1, (document.documentElement.clientWidth - (document.documentElement.clientWidth < 600 ? 8 : 32)) / p.offsetWidth));
   }
   addEventListener('resize', fit); addEventListener('langchange', fit); fit();
 })();

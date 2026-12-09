@@ -27,6 +27,8 @@ body.present .page-frame:not(.current) { display: none; }
 body.present .page { box-shadow: none; }
 body.present .toolbar { opacity: .3; }
 body.present .toolbar:hover { opacity: 1; }
+/* 휴대폰: 여백과 페이지 사이 간격을 줄여 페이지를 화면 폭 가득 크게 보여 준다 (손가락으로 확대 가능) */
+@media screen and (max-width: 600px) { .deck { gap: 10px; padding: 4px 0 72px; } }
 @media print {
   html, body { background: none; }
   .deck { display: block; padding: 0; }
@@ -312,7 +314,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     var w = p.offsetWidth, h = p.offsetHeight;
     var s = body.classList.contains('present')
       ? Math.min(innerWidth / w, innerHeight / h)
-      : Math.min(1, (document.documentElement.clientWidth - 32) / w);
+      : Math.min(1, (document.documentElement.clientWidth - (document.documentElement.clientWidth < 600 ? 8 : 32)) / w);
     deck.style.setProperty('--scale', s);
   }
   function show(i) {
