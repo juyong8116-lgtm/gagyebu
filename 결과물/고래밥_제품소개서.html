@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko" data-langs="ko en ja zh vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Goraebap Product Profile" data-ja="Goraebap 製品紹介書" data-zh="Goraebap 产品介绍" data-vi="Giới thiệu sản phẩm Goraebap">고래밥 제품 소개서</title>
+<meta name="claude:search" content="오리온 스낵 고래밥을 소개하는 A4 세로 5쪽 HTML 제품 소개서. 한국어 기본에 영어·일본어·중국어·베트남어로 바꿔 볼 수 있다. 기본 정보와 연혁, 바다 동물 모양·맛·놀이 요소, 사랑받는 이유와 소비자, 중국 판매명 好多鱼, 배포 전 확인할 내용을 담았다. 남색 표지와 옅은 바다 그림 배경, 아이콘을 쓴다.">
+<style>
+/* =====================================================================
+   1. 규격·표시 엔진 (A4 세로, 210×297mm) — 수정하지 말 것
+   - 화면: 페이지를 창 너비에 맞춰 비율 그대로 축소해 세로로 나열
+   - 인쇄/PDF: 한 페이지 = A4 한 장, 크기 그대로
+   ===================================================================== */
+:root { --page-w: 210mm; --page-h: 297mm; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #D9DEE5; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.deck { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0 48px; counter-reset: pg; }
+.page-frame { flex: none; width: calc(var(--page-w) * var(--scale, 1)); height: calc(var(--page-h) * var(--scale, 1)); }
+.page { width: var(--page-w); height: var(--page-h); overflow: hidden; position: relative;
+        transform: scale(var(--scale, 1)); transform-origin: top left;
+        box-shadow: 0 4px 20px rgba(0,0,0,.15); counter-increment: pg; }
+/* 휴대폰: 여백과 페이지 사이 간격을 줄여 페이지를 화면 폭 가득 크게 보여 준다 (손가락으로 확대 가능) */
+@media screen and (max-width: 600px) { .deck { gap: 10px; padding: 4px 0 48px; } }
+@media print {
+  html, body { background: none; }
+  .deck { display: block; padding: 0; }
+  .page-frame { width: auto; height: auto; }
+  .page { transform: none; box-shadow: none; break-after: page; }
+  .page-frame:last-child .page { break-after: auto; }
+}
+
+/* =====================================================================
+   1-3. 언어 엔진 — 수정하지 말 것
+   기본은 한국어. <html data-langs="ko en ja zh vi"> 에 적은 언어를 오른쪽 아래 선택 상자에서 고른다.
+   글자를 담은 요소에 data-en / data-ja / data-zh / data-vi 로 번역을 단다 (SKILL.md '언어' 참고).
+   언어가 바뀌면 아래 값으로 글꼴·제목 크기·줄 간격·줄바꿈이 그 언어에 맞게 바뀐다.
+     --hs 제목 배율 · --lh 줄 간격 배율 · --head-track 제목 자간 · --head-weight 제목 굵기
+   ===================================================================== */
+:root { --hs: 1; --lh: 1; --head-track: 0; --head-weight: 800; }
+html:lang(en) { --font: "Pretendard", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+                --hs: .94; --lh: .96; --head-track: -.01em; }
+html:lang(vi) { --font: "Inter", "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+                --hs: .92; --lh: 1.04; --head-track: -.005em; }
+html:lang(ja) { --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+                --hs: .96; --lh: 1.05; --head-weight: 700; }
+html:lang(zh) { --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+                --hs: .96; --lh: 1.05; --head-weight: 700; }
+/* 한국어는 어절 단위(keep-all)로, 일본어·중국어는 글자 단위로 줄을 바꾼다 (keep-all 이면 줄이 안 바뀌어 넘친다) */
+html:lang(ja) .page, html:lang(zh) .page { word-break: normal; line-break: strict; }
+html:lang(ja) :is(h1, h2, h3, .cover-title) { font-feature-settings: "palt"; }
+:is(h1, h2, h3, .cover-title) { text-wrap: balance; }
+:is(p, li, .lead) { text-wrap: pretty; }
+/* 오른쪽 아래 도구 상자 (언어 선택·발표) — 인쇄에는 나오지 않는다 */
+.toolbar { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; gap: 8px; }
+.toolbar > button, .toolbar > select { border: 0; border-radius: 999px; padding: 10px 18px; font: 600 14px/1.2 system-ui, sans-serif;
+                                       background-color: #111; color: #fff; cursor: pointer; opacity: .85; }
+.toolbar > select { -webkit-appearance: none; appearance: none; padding-right: 34px; background-repeat: no-repeat; background-position: right 14px center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23fff'/%3E%3C/svg%3E"); }
+@media print { .toolbar { display: none !important; } }
+
+/* =====================================================================
+   2. 디자인 토큰 — 자료의 주제에 맞게 값만 바꿀 것
+   ===================================================================== */
+:root {
+  --c-bg: #FFFFFF;
+  --c-surface: #F2F5F9;
+  --c-text: #16202C;
+  --c-muted: #3E4A59;
+  --c-line: #D5DCE4;
+  --c-primary: #12355B;
+  --c-accent: #C2410C;
+  --c-accent-text: #8A2E0F;   /* 작은 글자용 강조 색 (대비 7:1 이상) */
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --pad-x: 20mm; --pad-top: 22mm; --pad-bottom: 22mm; --gap: 7mm;
+}
+
+/* =====================================================================
+   3. 구성 요소
+   ===================================================================== */
+.page { background: var(--c-bg); color: var(--c-text); font-family: var(--font);
+        padding: var(--pad-top) var(--pad-x) var(--pad-bottom); display: flex; flex-direction: column; gap: var(--gap);
+        font-size: 11pt; line-height: calc(1.75 * var(--lh)); word-break: keep-all; overflow-wrap: break-word; }
+.page:not(.no-number)::after { content: "- " counter(pg) " -"; position: absolute; left: 0; right: 0; bottom: 10mm;
+                               text-align: center; font-size: 9.5pt; color: var(--c-muted); }
+/* 배경 그림: 페이지 안 첫 요소로 <div class="page-bg" aria-hidden="true">SVG</div>, 옅기는 --bg-opacity */
+.page { isolation: isolate; }
+.page-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--bg-opacity, .2); }
+.page-bg > svg, .page-bg > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.running-head { position: absolute; top: 10mm; left: var(--pad-x); right: var(--pad-x);
+                display: flex; justify-content: space-between; font-size: 9pt; color: var(--c-muted); }
+
+.page.cover { background: var(--c-primary); color: #FFFFFF; justify-content: flex-end; padding-bottom: 40mm; }
+.cover .cover-title { color: #FFFFFF; }
+.cover .eyebrow { color: #FFFFFF; }
+.cover-title { font-size: calc(32pt * var(--hs)); font-weight: var(--head-weight); line-height: 1.25; letter-spacing: var(--head-track); }
+.cover .lead { color: rgba(255,255,255,.88); }
+.cover .caption { color: rgba(255,255,255,.85); }
+
+.eyebrow { font-size: 10.5pt; font-weight: 700; color: var(--c-accent-text); }
+h1 { font-size: calc(21pt * var(--hs)); font-weight: var(--head-weight); line-height: calc(1.3 * var(--lh)); letter-spacing: var(--head-track); color: var(--c-primary); }
+h2 { font-size: calc(15pt * var(--hs)); font-weight: 700; line-height: calc(1.4 * var(--lh)); color: var(--c-primary); }
+h3 { font-size: calc(12.5pt * var(--hs)); font-weight: 700; line-height: calc(1.45 * var(--lh)); }
+.lead { font-size: 13pt; line-height: calc(1.6 * var(--lh)); color: var(--c-muted); }
+section.block > * + * { margin-top: 2.5mm; }
+ul, ol { padding-left: 1.3em; } li + li { margin-top: 1mm; }
+.muted { color: var(--c-muted); }
+.caption { font-size: 9pt; color: var(--c-muted); line-height: 1.5; }
+.accent { color: var(--c-accent-text); }
+
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.cols-2 > *, .cols-3 > * { min-width: 0; } /* 긴 번역이 칸을 밀어내지 않게 */
+.callout { background: var(--c-surface); border-radius: 3mm; padding: 5mm 6mm; }
+.kpi .num { font-size: 24pt; font-weight: 800; line-height: 1.15; color: var(--c-accent); white-space: nowrap; }
+.kpi .label { font-size: 10.5pt; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; line-height: 1.5; }
+th, td { text-align: left; padding: 2mm 2.5mm; border-bottom: 0.3mm solid var(--c-line); }
+thead th { font-weight: 700; color: var(--c-muted); border-bottom: 0.5mm solid var(--c-text); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.figure { display: flex; flex-direction: column; gap: 2mm; }
+.bleed { pointer-events: none; }
+
+/* ---- 고래밥 토큰: 깊은 바다 남색 + 과자 주황 (PPT와 같은 색) ---- */
+:root { --c-primary: #0B2545; --c-text: #0B2545; --c-muted: #2F4157; --c-surface: #EAF4FB; --c-line: #CFDDEA;
+        --c-sea: #1C6FB0; --c-teal: #0E7C74; --c-yellow: #FFC93C; --c-on-dark: #FFD58A; }
+/* ---- 이 보고서의 구성 요소 ---- */
+.cover .eyebrow { color: var(--c-on-dark); }
+.cover .lead, .cover .caption { color: #FFFFFF; }
+.cover-whale { position: absolute; right: 20mm; top: 34mm; width: 62mm; height: 62mm; border-radius: 50%;
+               background: var(--c-sea); color: #FFFFFF; display: grid; place-items: center; }
+.cover-whale svg { width: 40mm; height: 40mm; }
+.cover-band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 8mm; }
+.cover-band div { border-top: 0.6mm solid var(--c-on-dark); padding-top: 3mm; font-size: 11pt; line-height: 1.5; }
+.cover-band b { display: block; font-size: 22pt; font-weight: 800; color: #FFFFFF; }
+.ic { border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; flex: none; }
+.ic svg { width: 56%; height: 56%; }
+.bg-accent { background: var(--c-accent); } .bg-sea { background: var(--c-sea); } .bg-teal { background: var(--c-teal); }
+.bg-yellow { background: var(--c-yellow); color: var(--c-primary); } .bg-navy { background: var(--c-primary); }
+th[scope="row"] { width: 32mm; color: var(--c-primary); }
+.timeline { display: flex; flex-direction: column; gap: 4mm; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 6mm; top: 6mm; bottom: 6mm; width: 0.8mm; background: var(--c-line); }
+.tl { display: grid; grid-template-columns: 12mm 24mm 1fr; gap: 4mm; align-items: center; position: relative; }
+.tl .ic { width: 12mm; height: 12mm; }
+.tl .tag { font-size: 12.5pt; font-weight: 800; color: var(--c-primary); }
+.tl p { margin: 0; } .tl b { font-weight: 700; }
+.animals { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2mm; text-align: center; }
+.animal .ic { width: 15mm; height: 15mm; margin: 0 auto 1.5mm; }
+.animal span { font-size: 10pt; font-weight: 700; }
+.flavors { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.flavor { display: grid; grid-template-columns: 14mm 1fr; gap: 4mm; align-items: start; }
+.flavor .ic, .play .ic, .reason .ic { width: 14mm; height: 14mm; }
+.flavor h3, .play h3, .reason h3 { margin-bottom: 0.5mm; }
+.flavor p, .play p, .reason p { margin: 0; }
+.tagline { font-size: 9.5pt; font-weight: 700; color: var(--c-accent-text); }
+.plays { display: flex; flex-direction: column; gap: 3mm; }
+.play, .reason { display: grid; grid-template-columns: 14mm 1fr; gap: 4mm; align-items: center; }
+.reasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.reason { display: flex; flex-direction: column; align-items: flex-start; gap: 2mm; }
+.reason .num { font-size: 24pt; font-weight: 800; line-height: 1.15; color: var(--c-accent-text); }
+.c-sea { color: var(--c-sea) !important; } .c-teal { color: var(--c-teal) !important; }
+.overseas { background: var(--c-primary); color: #FFFFFF; border-radius: 3mm; padding: 6mm 7mm;
+            display: grid; grid-template-columns: 44mm 1fr; gap: 6mm; align-items: center; }
+.overseas .hanzi { font-size: 30pt; font-weight: 800; line-height: 1.1; text-align: center; }
+.overseas .hanzi small { display: block; font-size: 10pt; font-weight: 400; color: rgba(255,255,255,.9); margin-top: 2mm; }
+.overseas h2 { color: #FFFFFF; } .overseas p { color: rgba(255,255,255,.92); margin: 1.5mm 0 0; }
+.summary { counter-reset: s; list-style: none; padding: 0; display: flex; flex-direction: column; gap: 3mm; }
+.summary li { counter-increment: s; display: grid; grid-template-columns: 9mm 1fr; gap: 3mm; align-items: start; margin: 0; }
+.summary li::before { content: counter(s); width: 9mm; height: 9mm; border-radius: 50%; background: var(--c-primary); color: #FFFFFF;
+                      display: grid; place-items: center; font-size: 12pt; font-weight: 800; line-height: 1; }
+.check td:first-child { font-weight: 700; white-space: nowrap; }
+
+.reason .num { white-space: nowrap; }
+.tl .tag { line-height: 1.3; }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <section class="page cover no-number">
+    <div class="page-bg" aria-hidden="true" style="--bg-opacity:.15">
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8F6FF"/><stop offset=".4" stop-color="#86D6F2"/><stop offset="1" stop-color="#2A93CC"/></linearGradient>
+    <linearGradient id="rc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEFC6"/><stop offset="1" stop-color="#E6C77F"/></linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#wc)"/>
+  <g fill="url(#rc)" opacity=".55">
+    <polygon points="180,0 250,0 420,620 260,620"/><polygon points="430,0 470,0 600,560 500,560"/>
+    <polygon points="760,0 830,0 980,640 820,640"/><polygon points="1040,0 1080,0 1190,520 1100,520"/>
+  </g>
+  <path d="M0 26 C80 10 160 42 240 26 S400 10 480 26 S640 42 720 26 S880 10 960 26 S1120 42 1200 26 S1280 18 1280 18" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".7"/>
+  <path transform="translate(820 150) scale(1.35)" d="M388.81 85.863c-10.106.254-17.64 6.364-22.757 14.442-6.165-4.3-13.264-7.895-21.207-10.39-6.427-2.02-26.645 4.732-45.768 18.536 16.392 6.376 11.844 6.948 16.82 19.672-19.66-1.988-28.31-2.94-30.048-17.138-.314-1.5-.81-2.916-1.467-4.254-15.234 3.722-22.6 8.77-41.026 11.262-4.858 1.226 9.583-18.77 28.99-22.52-17.26-9.138-46.225-9.985-60.945-6.962-38.524 7.91-42.33 52.6-23.88 65.316 3.717-9.353 14.566-12.168 29.5-11.238-6.366 11.284-9.915 22.665-2.81 34.414 12.574-8.952 22.625-20.764 41.436-21.068 9.623 2.09 11.337 1.27 17.832-4.88l15.178 108 14.834-3.673-17.642-88.91s26.496 16.27 32.306 11.938c5.81-4.33 4.52-17.324 2.108-25.986 8.803-10.564 32.432 10.386 50.568 20.367 4.478 2.463 8.11 2.078 11.05.108 5.887 9.216 28.117 16.154 29.333 8.32-7.037-6.56-5.26-19.9-21.938-19.044 3.03-7.668 4.03-16.074 4.03-16.074.157-5.07-.863-10.5-2.957-15.952 4.736 4.108 12.537 8.33 17.173 11.89 13.703-7.19 31.292.545 35.612-7.997-12.8-13.524-33.406-21.83-50.864-15.343-3.113 1.157-4.855 2.447-5.567 3.826-2.825-4.944-6.51-9.768-10.996-14.203 3.144.37 7.633-.016 14.79-1.902 9.453-4.466 11.325-11 10.534-18.26-4.425-1.688-8.496-2.388-12.22-2.295zm-222.017 27.145c-12.067.374-20 12.273-24.922 24.664 8.988 1.977 24.257 1.042 30.202-7.024 4.057-5.503 4.395-16.866-2.81-17.558a19.48 19.48 0 0 0-2.47-.082zm5.135 30.133c-1.324-.01-3.125.28-5.475.854-9.398 2.297-10.538 15.336-11.94 24.58 5.744-4.33 14.544-9.105 18.26-16.855 2.788-5.814 3.125-8.546-.845-8.58zm-22.887 73.38c-11.094.18-46.64 9.46-55.977 17.11-2.352 1.925-6.47 11.213-8.688 11.042-3.068-.237-5.27-10.055-5.27-10.055-22.123-12.38-60.006-10.56-59.652-8.71.858 4.478 4.636 49.63 63.166 65.92 9.884 67.545 64.372 95.08 134.497 98.36-19.497 13.367-75.48 18.697-67.775 30.55 12.604 10.522 83.862 4.593 124.504-8.34 14.09-4.484 28.865-8.31 44.047-11.637 43.23 10.56 111.83 23.66 151.36 10.984 13.348-4.28 7.064-20.362 1.054-18.262-14.39 5.03-63.573 1.735-91.79-3.49 34.826-5.05 69.914-8.652 102.325-12.45 9.162-20.386 12.522-54.712 11.545-79.774-1.878-48.145-32-52.028-101.092-44.247-104.013 11.715-145.852 43.226-218.777 61.837-11.118 2.838-47.684-4.157-63.373-29.783 36.728-17.253 50.916-61.758 43.005-68.545-.44-.378-1.524-.536-3.11-.51zm220.81 141.173c-1.616 4.194-4.184 8.546-11.72 9.526-7.538.978-11.46-3.26-13.696-8.824 8.47 1.463 16.944 1.146 25.416-.703z" fill="#0E5F8A" opacity=".22"/>
+  <path transform="translate(150 300) scale(1.1 1.1)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.55"/><path transform="translate(215 330) scale(0.9 0.9)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.5"/><path transform="translate(190 270) scale(0.8 0.8)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.45"/><path transform="translate(260 300) scale(0.7 0.7)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.45"/>
+  <path transform="translate(1080 430) scale(-1 1)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.5"/><path transform="translate(1020 460) scale(-0.8 0.8)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.45"/><path transform="translate(1110 470) scale(-0.7 0.7)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.4"/>
+  <g fill="#FFFFFF" stroke="#FFFFFF" fill-opacity=".35" stroke-opacity=".9" stroke-width="2">
+    <circle cx="330" cy="470" r="9"/><circle cx="345" cy="430" r="6"/><circle cx="337" cy="395" r="4"/>
+    <circle cx="940" cy="380" r="8"/><circle cx="952" cy="345" r="5"/><circle cx="660" cy="520" r="7"/><circle cx="668" cy="488" r="4"/>
+  </g>
+  <path d="M0 615 C170 575 330 645 520 612 S880 572 1060 618 S1220 598 1280 590 V720 H0 Z" fill="url(#sc)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M80 712 C58 650 112 612 86 552 S104 470 84 420" stroke="#2E9E5B" stroke-width="14"/>
+    <path d="M120 712 C140 660 98 620 124 570 S110 510 130 470" stroke="#3DB36C" stroke-width="11"/>
+    <path d="M1170 712 C1150 650 1200 610 1176 548 S1192 470 1172 430" stroke="#2E9E5B" stroke-width="14"/>
+    <path d="M1210 712 C1228 664 1192 622 1214 580" stroke="#3DB36C" stroke-width="10"/>
+    <path d="M300 700 V632 M300 656 L268 614 M300 642 L334 600 M282 632 L262 596" stroke="#FF8A70" stroke-width="12"/>
+    <path d="M990 704 V640 M990 662 L958 626 M990 648 L1024 612" stroke="#FF9E80" stroke-width="12"/>
+  </g>
+  <ellipse cx="420" cy="676" rx="56" ry="22" fill="#8FA9B6"/><ellipse cx="870" cy="684" rx="44" ry="17" fill="#9DB4BF"/>
+  <path d="M600 680 l10 -22 l10 22 l22 -8 l-14 18 l14 18 l-22 -8 l-10 22 l-10 -22 l-22 8 l14 -18 l-14 -18 Z" fill="#FF8A70"/>
+</svg></div>
+    <div class="cover-whale"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M388.81 85.863c-10.106.254-17.64 6.364-22.757 14.442-6.165-4.3-13.264-7.895-21.207-10.39-6.427-2.02-26.645 4.732-45.768 18.536 16.392 6.376 11.844 6.948 16.82 19.672-19.66-1.988-28.31-2.94-30.048-17.138-.314-1.5-.81-2.916-1.467-4.254-15.234 3.722-22.6 8.77-41.026 11.262-4.858 1.226 9.583-18.77 28.99-22.52-17.26-9.138-46.225-9.985-60.945-6.962-38.524 7.91-42.33 52.6-23.88 65.316 3.717-9.353 14.566-12.168 29.5-11.238-6.366 11.284-9.915 22.665-2.81 34.414 12.574-8.952 22.625-20.764 41.436-21.068 9.623 2.09 11.337 1.27 17.832-4.88l15.178 108 14.834-3.673-17.642-88.91s26.496 16.27 32.306 11.938c5.81-4.33 4.52-17.324 2.108-25.986 8.803-10.564 32.432 10.386 50.568 20.367 4.478 2.463 8.11 2.078 11.05.108 5.887 9.216 28.117 16.154 29.333 8.32-7.037-6.56-5.26-19.9-21.938-19.044 3.03-7.668 4.03-16.074 4.03-16.074.157-5.07-.863-10.5-2.957-15.952 4.736 4.108 12.537 8.33 17.173 11.89 13.703-7.19 31.292.545 35.612-7.997-12.8-13.524-33.406-21.83-50.864-15.343-3.113 1.157-4.855 2.447-5.567 3.826-2.825-4.944-6.51-9.768-10.996-14.203 3.144.37 7.633-.016 14.79-1.902 9.453-4.466 11.325-11 10.534-18.26-4.425-1.688-8.496-2.388-12.22-2.295zm-222.017 27.145c-12.067.374-20 12.273-24.922 24.664 8.988 1.977 24.257 1.042 30.202-7.024 4.057-5.503 4.395-16.866-2.81-17.558a19.48 19.48 0 0 0-2.47-.082zm5.135 30.133c-1.324-.01-3.125.28-5.475.854-9.398 2.297-10.538 15.336-11.94 24.58 5.744-4.33 14.544-9.105 18.26-16.855 2.788-5.814 3.125-8.546-.845-8.58zm-22.887 73.38c-11.094.18-46.64 9.46-55.977 17.11-2.352 1.925-6.47 11.213-8.688 11.042-3.068-.237-5.27-10.055-5.27-10.055-22.123-12.38-60.006-10.56-59.652-8.71.858 4.478 4.636 49.63 63.166 65.92 9.884 67.545 64.372 95.08 134.497 98.36-19.497 13.367-75.48 18.697-67.775 30.55 12.604 10.522 83.862 4.593 124.504-8.34 14.09-4.484 28.865-8.31 44.047-11.637 43.23 10.56 111.83 23.66 151.36 10.984 13.348-4.28 7.064-20.362 1.054-18.262-14.39 5.03-63.573 1.735-91.79-3.49 34.826-5.05 69.914-8.652 102.325-12.45 9.162-20.386 12.522-54.712 11.545-79.774-1.878-48.145-32-52.028-101.092-44.247-104.013 11.715-145.852 43.226-218.777 61.837-11.118 2.838-47.684-4.157-63.373-29.783 36.728-17.253 50.916-61.758 43.005-68.545-.44-.378-1.524-.536-3.11-.51zm220.81 141.173c-1.616 4.194-4.184 8.546-11.72 9.526-7.538.978-11.46-3.26-13.696-8.824 8.47 1.463 16.944 1.146 25.416-.703z"></path></svg></div>
+    <div class="eyebrow" data-en="Product profile · Dec 2026" data-ja="製品紹介書 · 2026年12月" data-zh="产品介绍 · 2026年12月" data-vi="Giới thiệu sản phẩm · 12/2026">제품 소개서 · 2026. 12.</div>
+    <h1 class="cover-title" data-en="Goraebap<br>Product Profile" data-ja="Goraebap<br>製品紹介書" data-zh="Goraebap<br>产品介绍" data-vi="Goraebap<br>Giới thiệu sản phẩm">고래밥<br>제품 소개서</h1>
+    <p class="lead" data-en="A whole sea of friends in one bag!<br>Meet the sea-animal snack made since 1984." data-ja="海の仲間たちがひと袋にぎっしり！<br>1984年から続く海の動物の形のスナックをご紹介します。" data-zh="一袋装满海洋朋友！<br>为您介绍自1984年延续至今的海洋动物造型零食。" data-vi="Cả đại dương bạn bè trong một túi!<br>Giới thiệu món snack hình sinh vật biển có từ năm 1984.">바다 친구들이 한 봉지에 쏙!<br>1984년부터 이어진 바다 동물 모양 스낵을 소개합니다.</p>
+    <div class="cover-band">
+      <div data-en="<b>1984</b>First launch" data-ja="<b>1984年</b>初登場" data-zh="<b>1984年</b>首次上市" data-vi="<b>1984</b>Ra mắt lần đầu"><b>1984년</b>첫 출시</div>
+      <div data-en="<b>8+</b>Sea-animal shapes" data-ja="<b>8種類+</b>海の動物の形" data-zh="<b>8种+</b>海洋动物造型" data-vi="<b>8+</b>Hình sinh vật biển"><b>8가지+</b>바다 동물 모양</div>
+      <div data-en="<b>2</b>Signature flavors" data-ja="<b>2種類</b>代表的な味" data-zh="<b>2种</b>招牌口味" data-vi="<b>2</b>Hương vị tiêu biểu"><b>2가지</b>대표 맛</div>
+    </div>
+    <p class="caption" data-en="Orion snack · Sample document for testing the ppt-design skill" data-ja="オリオンのスナック · ppt-design スキルのテスト用サンプル" data-zh="好丽友零食 · ppt-design 技能测试样例文件" data-vi="Snack của Orion · Tài liệu mẫu để thử kỹ năng ppt-design">오리온 스낵 · ppt-design 스킬 시험용 예시 문서</p>
+  </section>
+
+  <section class="page">
+    <div class="running-head"><span data-en="Goraebap Product Profile" data-ja="Goraebap 製品紹介書" data-zh="Goraebap 产品介绍" data-vi="Giới thiệu sản phẩm Goraebap">고래밥 제품 소개서</span><span data-en="1. Overview" data-ja="1. 製品概要" data-zh="1. 产品概况" data-vi="1. Tổng quan">1. 제품 개요</span></div>
+    <div class="eyebrow" data-en="1. Overview" data-ja="1. 製品概要" data-zh="1. 产品概况" data-vi="1. Tổng quan">1. 제품 개요</div>
+    <h1 data-en="Goraebap is a bite-size snack<br>shaped like sea animals" data-ja="Goraebapは海の動物の形をした<br>ひと口スナックです" data-zh="Goraebap是海洋动物造型的<br>一口小零食" data-vi="Goraebap là snack vừa miệng<br>hình sinh vật biển">고래밥은 바다 동물 모양의<br>한입 스낵입니다</h1>
+    <p class="lead" data-en="Crackers shaped like whales, octopuses and squid. Thanks to their sweet-and-salty seasoning and cute shapes, they have been loved by all ages for over 40 years." data-ja="クジラ、タコ、イカなど海の動物の形をしたお菓子です。甘じょっぱい味付けとかわいい形で、40年以上幅広い世代に愛されてきました。" data-zh="这是一款做成鲸鱼、章鱼、鱿鱼等海洋动物造型的饼干。凭借甜咸适中的调味和可爱的造型，四十多年来深受男女老少喜爱。" data-vi="Bánh có hình cá voi, bạch tuộc, mực và nhiều sinh vật biển khác. Nhờ vị ngọt mặn và hình dáng dễ thương, bánh được mọi lứa tuổi yêu thích hơn 40 năm.">고래, 문어, 오징어 같은 바다 동물 모양으로 만든 과자입니다. 달콤짭짤한 양념 맛과 귀여운 모양 덕분에 40년 넘게 남녀노소에게 사랑받아 왔습니다.</p>
+    <section class="block">
+      <h2 data-en="1.1 Basic facts" data-ja="1.1 基本情報" data-zh="1.1 基本信息" data-vi="1.1 Thông tin cơ bản">1.1 기본 정보</h2>
+      <table>
+        <tbody>
+          <tr><th scope="row" data-en="Product" data-ja="製品名" data-zh="产品名称" data-vi="Tên sản phẩm">제품명</th><td data-en="Goraebap" data-ja="Goraebap" data-zh="Goraebap" data-vi="Goraebap">고래밥</td></tr>
+          <tr><th scope="row" data-en="Maker" data-ja="メーカー" data-zh="制造商" data-vi="Nhà sản xuất">제조사</th><td data-en="Orion" data-ja="オリオン" data-zh="好丽友（Orion）" data-vi="Orion">오리온</td></tr>
+          <tr><th scope="row" data-en="Launched" data-ja="発売" data-zh="上市" data-vi="Ra mắt">출시</th><td data-en="1984" data-ja="1984年" data-zh="1984年" data-vi="Năm 1984">1984년</td></tr>
+          <tr><th scope="row" data-en="Type" data-ja="種類" data-zh="类型" data-vi="Loại">종류</th><td data-en="Bite-size snack shaped like sea animals" data-ja="海の動物の形をしたひと口サイズのスナック" data-zh="海洋动物造型的一口大小零食" data-vi="Snack vừa miệng hình sinh vật biển">바다 동물 모양의 한입 크기 스낵</td></tr>
+          <tr><th scope="row" data-en="Main flavors" data-ja="代表的な味" data-zh="招牌口味" data-vi="Hương vị chính">대표 맛</th><td data-en="Roasted Seasoning, Spicy" data-ja="ロースト味、ピリ辛味" data-zh="炒香调料味、香辣味" data-vi="Vị gia vị rang, vị cay">볶음양념맛, 매콤한맛</td></tr>
+          <tr><th scope="row" data-en="Name abroad" data-ja="海外での名称" data-zh="海外名称" data-vi="Tên ở nước ngoài">해외 판매명</th><td data-en="China: 好多鱼 (Haoduoyu, “lots of fish”)" data-ja="中国：好多鱼（ハオドゥオユー、「魚がいっぱい」の意味）" data-zh="中国：好多鱼（意为“鱼儿多多”）" data-vi="Trung Quốc: 好多鱼 (Haoduoyu, nghĩa là “nhiều cá”)">중국: 好多鱼(하오둬위, ‘물고기가 많다’는 뜻)</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="block">
+      <h2 data-en="1.2 History" data-ja="1.2 これまでの歩み" data-zh="1.2 发展历程" data-vi="1.2 Chặng đường">1.2 걸어온 길</h2>
+      <div class="timeline">
+        <div class="tl"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 576 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"></path></svg></div><div class="tag">1984</div><p data-en="<b>First launch</b> — Debuted as a bite-size sea-animal snack." data-ja="<b>初登場</b> — 海の動物の形のひと口スナックとして登場しました。" data-zh="<b>首次上市</b>——以海洋动物造型一口零食首次亮相。" data-vi="<b>Ra mắt lần đầu</b> — Xuất hiện là snack vừa miệng hình sinh vật biển."><b>첫 출시</b> — 바다 동물 모양의 한입 스낵으로 첫선을 보였습니다.</p></div>
+        <div class="tl"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M446.738 28.814c-25.117 13.687-48.889 42.68-61.957 71.809-7.818-2.893-16.676-4.618-25.513-4.545-14.73.121-29.385 5.227-39.008 18.168.886.005 1.774.018 2.666.05 12.22.443 24.958 3.41 37.304 8.102 22.98 8.734 45.207 23.286 58.29 41.83 12.723-30.603-.83-45.203-17.569-55.43 11.733-25.618 34.789-53.49 54.4-64.177zM319.824 132.261a58.819 58.819 0 0 0-6.894.35c-11.725 1.322-19.854 5.705-24.686 14.477-45.314 82.267-40.39 117.237-53.092 156.177-6.35 19.47-17.347 39.092-40.322 63.21-22.975 24.116-57.954 53.12-113.379 93.007-12.743 9.171-20.766 16.8-24.03 21.39-.686.967-.496.828-.773 1.417 2.1.465 6.218 1.262 13.534.709 9.923-.751 23.7-3.263 40.53-7.672 85.471-22.392 164.479-75.553 220.118-132.317 27.82-28.381 49.794-57.658 63.861-84.048 14.068-26.39 19.84-49.872 17.239-65.627-3.273-19.817-29.295-43.162-58.096-54.11-10.8-4.105-21.814-6.517-31.592-6.908a69.925 69.925 0 0 0-2.418-.055zm1.977 17.813c1.725.06 3.385.555 4.967 1.533-22.945 39.64-46.91 81.1-60.47 138.438-22.95-11.989 25.686-141.007 55.503-139.971z"></path></svg></div><div class="tag" data-en="Flavors" data-ja="味の拡大" data-zh="口味拓展" data-vi="Hương vị">맛 확장</div><p data-en="<b>New flavors</b> — Spicy and other flavors joined the original." data-ja="<b>味の広がり</b> — 定番の味にピリ辛味などが加わりました。" data-zh="<b>口味拓展</b>——在原味基础上增加了香辣味等新口味。" data-vi="<b>Thêm hương vị</b> — Có thêm vị cay và vị mới bên cạnh vị truyền thống."><b>맛의 확장</b> — 볶음양념맛에 매콤한맛 등 새로운 맛이 더해졌습니다.</p></div>
+        <div class="tl"><div class="ic bg-teal"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M248 8C111.03 8 0 119.03 0 256s111.03 248 248 248 248-111.03 248-248S384.97 8 248 8zm-11.34 240.23c-2.89 4.82-8.1 7.77-13.72 7.77h-.31c-4.24 0-8.31 1.69-11.31 4.69l-5.66 5.66c-3.12 3.12-3.12 8.19 0 11.31l5.66 5.66c3 3 4.69 7.07 4.69 11.31V304c0 8.84-7.16 16-16 16h-6.11c-6.06 0-11.6-3.42-14.31-8.85l-22.62-45.23c-2.44-4.88-8.95-5.94-12.81-2.08l-19.47 19.46c-3 3-7.07 4.69-11.31 4.69H50.81C49.12 277.55 48 266.92 48 256c0-110.28 89.72-200 200-200 21.51 0 42.2 3.51 61.63 9.82l-50.16 38.53c-5.11 3.41-4.63 11.06.86 13.81l10.83 5.41c5.42 2.71 8.84 8.25 8.84 14.31V216c0 4.42-3.58 8-8 8h-3.06c-3.03 0-5.8-1.71-7.15-4.42-1.56-3.12-5.96-3.29-7.76-.3l-17.37 28.95zM408 358.43c0 4.24-1.69 8.31-4.69 11.31l-9.57 9.57c-3 3-7.07 4.69-11.31 4.69h-15.16c-4.24 0-8.31-1.69-11.31-4.69l-13.01-13.01a26.767 26.767 0 0 0-25.42-7.04l-21.27 5.32c-1.27.32-2.57.48-3.88.48h-10.34c-4.24 0-8.31-1.69-11.31-4.69l-11.91-11.91a8.008 8.008 0 0 1-2.34-5.66v-10.2c0-3.27 1.99-6.21 5.03-7.43l39.34-15.74c1.98-.79 3.86-1.82 5.59-3.05l23.71-16.89a7.978 7.978 0 0 1 4.64-1.48h12.09c3.23 0 6.15 1.94 7.39 4.93l5.35 12.85a4 4 0 0 0 3.69 2.46h3.8c1.78 0 3.35-1.18 3.84-2.88l4.2-14.47c.5-1.71 2.06-2.88 3.84-2.88h6.06c2.21 0 4 1.79 4 4v12.93c0 2.12.84 4.16 2.34 5.66l11.91 11.91c3 3 4.69 7.07 4.69 11.31v24.6z"></path></svg></div><div class="tag" data-en="Overseas" data-ja="海外" data-zh="海外" data-vi="Quốc tế">해외</div><p data-en="<b>Going global</b> — Sold abroad, e.g. in China, under local names." data-ja="<b>海外進出</b> — 中国など海外でも現地の名前で販売されています。" data-zh="<b>进军海外</b>——在中国等海外市场以当地名称销售。" data-vi="<b>Vươn ra thế giới</b> — Được bán ở nước ngoài như Trung Quốc với tên riêng."><b>해외 진출</b> — 중국 등 해외에서도 현지 이름으로 판매됩니다.</p></div>
+        <div class="tl"><div class="ic bg-sea"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M462.3 62.6C407.5 15.9 326 24.3 275.7 76.2L256 96.5l-19.7-20.3C186.1 24.3 104.5 15.9 49.7 62.6c-62.8 53.6-66.1 149.8-9.9 207.9l193.5 199.8c12.5 12.9 32.8 12.9 45.3 0l193.5-199.8c56.3-58.1 53-154.3-9.8-207.9z"></path></svg></div><div class="tag" data-en="Today" data-ja="現在" data-zh="如今" data-vi="Hôm nay">오늘</div><p data-en="<b>Long-seller</b> — A signature snack loved across generations." data-ja="<b>ロングセラー</b> — 世代を超えて愛される定番スナックになりました。" data-zh="<b>长销产品</b>——成为跨越几代人的经典零食。" data-vi="<b>Bán chạy lâu năm</b> — Món snack tiêu biểu được yêu thích qua nhiều thế hệ."><b>롱셀러</b> — 세대를 이어 사랑받는 대표 스낵이 되었습니다.</p></div>
+      </div>
+      <p class="caption" data-en="Dates other than 1984 must be verified with Orion's official sources before distribution." data-ja="1984年以外の時期は、配布前にオリオンの公式資料で確認が必要です。" data-zh="1984年以外的时间需在发布前通过好丽友官方资料确认。" data-vi="Các mốc ngoài năm 1984 cần được kiểm tra bằng tài liệu chính thức của Orion trước khi phát hành.">1984년 외의 시기는 배포 전 오리온 공식 자료로 확인해야 합니다.</p>
+    </section>
+  </section>
+
+  <section class="page">
+    <div class="running-head"><span data-en="Goraebap Product Profile" data-ja="Goraebap 製品紹介書" data-zh="Goraebap 产品介绍" data-vi="Giới thiệu sản phẩm Goraebap">고래밥 제품 소개서</span><span data-en="2. Features" data-ja="2. 製品の特徴" data-zh="2. 产品特点" data-vi="2. Đặc điểm">2. 제품 특징</span></div>
+    <div class="eyebrow" data-en="2. Features" data-ja="2. 製品の特徴" data-zh="2. 产品特点" data-vi="2. Đặc điểm">2. 제품 특징</div>
+    <h1 data-en="Fun to see, eat and play" data-ja="見て、食べて、遊んで楽しい" data-zh="好看、好吃、好玩" data-vi="Vui mắt, ngon miệng, vui chơi">보는 재미, 먹는 재미, 노는 재미</h1>
+    <section class="block">
+      <h2 data-en="2.1 Sea-friend shapes" data-ja="2.1 海の仲間の形" data-zh="2.1 海洋朋友造型" data-vi="2.1 Hình bạn biển">2.1 바다 친구 모양</h2>
+      <p data-en="Each bag mixes many sea-animal shapes, so every piece is a little surprise." data-ja="ひと袋にいろいろな海の動物の形が入っていて、ひとつずつ取り出しながら食べる楽しさがあります。" data-zh="一袋里混有多种海洋动物造型，一个个拿出来边看边吃很有乐趣。" data-vi="Mỗi túi có nhiều hình sinh vật biển, vừa lấy ra xem vừa ăn rất vui.">한 봉지에 여러 바다 동물 모양이 섞여 있어, 하나씩 꺼내 보며 먹는 재미가 있습니다.</p>
+      <div class="animals">
+        <div class="animal"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M388.81 85.863c-10.106.254-17.64 6.364-22.757 14.442-6.165-4.3-13.264-7.895-21.207-10.39-6.427-2.02-26.645 4.732-45.768 18.536 16.392 6.376 11.844 6.948 16.82 19.672-19.66-1.988-28.31-2.94-30.048-17.138-.314-1.5-.81-2.916-1.467-4.254-15.234 3.722-22.6 8.77-41.026 11.262-4.858 1.226 9.583-18.77 28.99-22.52-17.26-9.138-46.225-9.985-60.945-6.962-38.524 7.91-42.33 52.6-23.88 65.316 3.717-9.353 14.566-12.168 29.5-11.238-6.366 11.284-9.915 22.665-2.81 34.414 12.574-8.952 22.625-20.764 41.436-21.068 9.623 2.09 11.337 1.27 17.832-4.88l15.178 108 14.834-3.673-17.642-88.91s26.496 16.27 32.306 11.938c5.81-4.33 4.52-17.324 2.108-25.986 8.803-10.564 32.432 10.386 50.568 20.367 4.478 2.463 8.11 2.078 11.05.108 5.887 9.216 28.117 16.154 29.333 8.32-7.037-6.56-5.26-19.9-21.938-19.044 3.03-7.668 4.03-16.074 4.03-16.074.157-5.07-.863-10.5-2.957-15.952 4.736 4.108 12.537 8.33 17.173 11.89 13.703-7.19 31.292.545 35.612-7.997-12.8-13.524-33.406-21.83-50.864-15.343-3.113 1.157-4.855 2.447-5.567 3.826-2.825-4.944-6.51-9.768-10.996-14.203 3.144.37 7.633-.016 14.79-1.902 9.453-4.466 11.325-11 10.534-18.26-4.425-1.688-8.496-2.388-12.22-2.295zm-222.017 27.145c-12.067.374-20 12.273-24.922 24.664 8.988 1.977 24.257 1.042 30.202-7.024 4.057-5.503 4.395-16.866-2.81-17.558a19.48 19.48 0 0 0-2.47-.082zm5.135 30.133c-1.324-.01-3.125.28-5.475.854-9.398 2.297-10.538 15.336-11.94 24.58 5.744-4.33 14.544-9.105 18.26-16.855 2.788-5.814 3.125-8.546-.845-8.58zm-22.887 73.38c-11.094.18-46.64 9.46-55.977 17.11-2.352 1.925-6.47 11.213-8.688 11.042-3.068-.237-5.27-10.055-5.27-10.055-22.123-12.38-60.006-10.56-59.652-8.71.858 4.478 4.636 49.63 63.166 65.92 9.884 67.545 64.372 95.08 134.497 98.36-19.497 13.367-75.48 18.697-67.775 30.55 12.604 10.522 83.862 4.593 124.504-8.34 14.09-4.484 28.865-8.31 44.047-11.637 43.23 10.56 111.83 23.66 151.36 10.984 13.348-4.28 7.064-20.362 1.054-18.262-14.39 5.03-63.573 1.735-91.79-3.49 34.826-5.05 69.914-8.652 102.325-12.45 9.162-20.386 12.522-54.712 11.545-79.774-1.878-48.145-32-52.028-101.092-44.247-104.013 11.715-145.852 43.226-218.777 61.837-11.118 2.838-47.684-4.157-63.373-29.783 36.728-17.253 50.916-61.758 43.005-68.545-.44-.378-1.524-.536-3.11-.51zm220.81 141.173c-1.616 4.194-4.184 8.546-11.72 9.526-7.538.978-11.46-3.26-13.696-8.824 8.47 1.463 16.944 1.146 25.416-.703z"></path></svg></div><span data-en="Whale" data-ja="クジラ" data-zh="鲸鱼" data-vi="Cá voi">고래</span></div>
+        <div class="animal"><div class="ic bg-sea"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M150.25 19.97c-114.48-.574-139.972 184.95 20.563 212.124-29.5.534-55.382 8.11-91.75 25.97C-19.2 306.313.665 462.966 100.874 446c34.48-5.838 51.21-50.325.875-65.375 16.515 29.61-27.968 47.1-41.906 1.938-11.262-36.49 21.145-74.914 52.468-85 30.5-9.82 55.244-10.86 82.47-5.844-36.585 34.247-56.547 80.465-42.376 123.624 44.522 135.595 192.146 82.52 162.844-6.72-10.346-31.506-41.408-46.505-68-10.155 35.164-8.854 50.45 38.75 18.188 49.342-26.355 8.655-60.212-13.527-66.032-41.343-7.82-37.39 19.77-77.195 54.78-95.25 22.176 35.37 38.812 48.68 83.22 72.186 85.843 45.436 212.957-36.54 143.906-110.53-22.626-24.244-54.574-30.02-67.5 13.124 30.188-20.09 60.748 26.8 33.875 47.563-21.95 16.96-61.503 19.135-86.437 5.5-30.797-16.842-53.79-37.798-70.188-66.532 57.07 13.69 119.584-1.065 143-45.342 45.72-86.45-7.046-152.467-59.125-153.375-20.378-.356-40.654 9.237-54.875 31.5-17.85 27.946-9.815 61.533 35.157 59.124-29.11-21.628-1.9-63.623 26.717-45.343 23.378 14.932 22.494 51.88 9.75 77.28-15.165 30.23-60.573 50.738-95.062 24.657-3.008-5.71-5.563-11.683-7.78-17.843 8.99-6.49 14.874-17.028 14.874-28.875 0-17.772-13.252-32.64-30.345-35.218-9.763-47.134-23.34-92.648-84.844-112.594-13.64-4.424-26.437-6.472-38.28-6.53zm117.844 137.405c9.463 0 16.937 7.474 16.937 16.938 0 9.463-7.473 16.937-16.936 16.937-9.463 0-16.906-7.474-16.906-16.938 0-9.463 7.443-16.937 16.906-16.937zm-65.406 10.5c9.463 0 16.937 7.474 16.937 16.938 0 9.463-7.474 16.937-16.938 16.937-9.463 0-16.937-7.474-16.937-16.938 0-9.463 7.474-16.937 16.938-16.937z"></path></svg></div><span data-en="Octopus" data-ja="タコ" data-zh="章鱼" data-vi="Bạch tuộc">문어</span></div>
+        <div class="animal"><div class="ic bg-teal"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M164.938 17.75c-36.9 0-67.808 13.327-87.25 35.72-19.443 22.39-26.84 53.717-18.094 86.936 12.483 47.41 52.983 87.193 101.97 106.094-25.22 53.827-58.776 79.275-98.19 92.5-14.152 4.75-29.16 7.51-44.968 9.344v39.72c19.494-2.063 38.53-5.417 57.22-11.69 30.89-10.366 60.143-28.824 84.686-56.655C147.02 347.054 128.52 366.127 106 381.06c-24.47 16.228-54.913 26.55-87.594 35.032v41.47c38.716-9.353 76.84-21.375 109.78-43.22 26.63-17.657 49.378-41.933 65.44-74.188-5.82 28.94-18.692 51.403-36.22 71.25C127.1 445.72 81.19 470.908 31.844 495.5h81.187c27.27-16.283 53.196-34.642 74.157-58.375 21.367-24.192 36.472-54.302 43.813-89.938 2.06 29.717-3.918 55.56-15.78 79.407-12.01 24.142-30.68 46.758-51.97 68.906h53.156c13.015-15.78 24.68-32.362 33.844-50.78 14.697-29.544 22.452-63.005 19.875-100.47 10.333 29.14 11.232 56.334 5.844 82.938-4.6 22.708-14.103 45.424-26.283 68.312h43.782c9.15-19.343 16.782-39.746 21.03-60.72 6.61-32.635 4.795-67.342-8.156-103.374 18.333 25.69 25.718 52.313 27.437 80 1.65 26.562-3.43 54.81-11.092 84.094h40.875c6.458-28.407 9.99-57.38 8.187-86.406-1.99-32.092-12.224-64.124-32.125-94.625 22.522 19.726 36.464 41.804 44.97 67.155 11.287 33.638 13.1 72.467 11.686 113.875h39.126c1.56-42.954.168-85.584-13.437-126.125-10.368-30.892-28.826-60.144-56.658-84.688 28.04 13.043 47.46 32.228 62.5 54.907 26.903 40.57 38.726 96.28 50.22 154.156.12.602.475 1.148.593 1.75h14.594V391.562c-8.194-26.055-18.84-50.918-33.876-73.593-28.706-43.29-74.346-76.243-144.25-88.19l-10.344-.968c2.067-1.973 4.045-4.043 5.906-6.187 19.443-22.392 26.84-53.75 18.094-86.97C311.256 69.218 238.735 17.75 164.937 17.75zM291.53 157.938c.846-.052 1.684-.003 2.5.125 4.36.682 8.38 3.794 11.408 9.906 3.028 6.11 4.5 14.89 3.03 24.28-1.47 9.39-5.56 17.295-10.312 22.188-4.752 4.892-9.548 6.62-13.906 5.937-4.358-.682-8.377-3.795-11.406-9.906-3.03-6.113-4.502-14.893-3.03-24.282 1.47-9.39 5.56-17.295 10.31-22.188 3.565-3.67 7.155-5.54 10.563-5.97.284-.035.563-.075.844-.093zm-101.06 10.5c17.527 0 31.53 14.002 31.53 31.53 0 17.53-14.003 31.532-31.53 31.532-17.53 0-31.564-14.003-31.564-31.53 0-17.53 14.034-31.532 31.563-31.532z"></path></svg></div><span data-en="Squid" data-ja="イカ" data-zh="鱿鱼" data-vi="Mực">오징어</span></div>
+        <div class="animal"><div class="ic bg-navy"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M426.7 63.83c-7.2 2.78-14.2 9.16-20 16.46 4.6 19.6-4.6 40.81-11.9 56.01 19.4-.6 53 6.3 68.4-2.3 18.4-10.3 35-46.21 29.8-63.71-18.8-4.75-50.3-11.83-66.3-6.46zm-149.3 8.56l-1.7 12.6c12.3 2.9 23.4 7.4 33.7 14.5 1.6-11.2 4.5-21 12.3-27.3-14.7-1-30.1-.9-44.3.2zm193.3 2c-14.1 8-27.9 13.7-34.4 22.4-6.4-5.6-10.5-12-8.6-20.9 14.1-6.1 29.2-4.7 43-1.5zm-211.7 0c-10.8 1.4-21.5 3.4-32.2 6.1 10.8.1 21.9.5 31.1 1.5zm73.2 12.6c-8.3 17.01-3.1 28.61 3.6 41.91 8.8-15 16.5-31.01 23-47.71-9-1.8-20.6-.5-26.6 5.8zm46.1-6.2C320 240.2 158.9 331.4 17.99 320.7c1.2 36.6 60.44 21.1 81.95 17.1 52.16-10 119.46-33 167.66-74.6 38.7-33.3 74.3-72.9 98.2-111.2 7.4-16.4 28.9-46.9 24-65.71-1.6-4.5-7.1-4.5-11.5-5.5zM196.5 100.2c10.7 5.9 19.9 13.2 28.7 20.2 3.4-7.3 8.6-14.6 16.3-21.61-14.7-.6-31.5.2-45 1.41zm71.6 1.5c-18.5 10.6-25.5 20.2-28.4 30.3 10.1 10 21.1 23.9 30.1 36.2-.9-23.7 19.8-44.1 36.8-48-11.1-10.4-22.9-15.3-38.5-18.5zm-101.4 6c-1.4 12.8-2.8 25.7-1 37.8 10.6-10.5 25.8-16.5 38.8-18.2-11.7-8.8-23.3-16.3-37.8-19.6zm-19.2 10.2c-12.2 14.5-22.7 31.6-31.8 48.2 9.3-4.3 20.3-7.4 34.3-8.1-3.9-13.8-3.6-27.5-2.5-40.1zm149.1 25.8c-12.9 11.8-8.6 31.4-5.3 45.4 14.9-16.1 28.4-33.8 40.1-52.8-11.6.2-25.9.5-34.8 7.4zM170 169.1c-.5 18.3 4.5 40.3 10.7 57.8 15.4-33 41.5-50.3 74.8-47.6-8.6-11.6-18.8-24.5-27.4-33.4-24.6-2-45.5 1.2-58.1 23.2zM105.7 147c-11.18 10.3-21.2 21.1-30.11 32.2 3.78.4 7.55 1.5 11.2 3.2 5.57-10.9 11.85-23.1 18.91-35.4zm46.3 28.7c-28 .5-38.8 11.2-53.36 24.2-4.87 20.5-6.6 40.8-5.13 60.5 17.69-22.5 44.29-35.3 70.19-27.3-6.1-17-11.1-37.6-11.7-57.4zm66.6 30.1c-14.6 10.3-24.4 29.2-27.5 50.8l-1.4 9.4c31.7-16.1 61.5-37.2 87.9-62.9-20.4-8-41.7-9.3-59 2.7zm-159.71-3.6c-10.67 16.4-19.12 33.3-25.53 50.3 17.8-4.6 33.58 5.5 42.99 17.6-2.72-23.2-1.33-47.1 4.01-70.9-7.6-4.3-15.53-1.3-21.47 3zm296.71-3.3c-8.8 11.7-18.2 23.1-28.1 34 7 17.3 6.1 37.5-1.5 52.8-9.4 18.9-25 33.7-36.9 60.8-5 11.9-11.3 62.5 3.6 63.3 47.2-27.1 100.3-90.1 103-142.4-6.6-28.1-22.3-48.5-40.1-68.5zM129 252.8c-14.3 7.1-27.7 22.9-34.72 45.7 29.92-5.4 59.92-15.2 88.62-29.1-16.5-17.2-33.7-26.7-53.9-16.6zm-87.41 16.1c-17.44 4.2-19.14 18.7-21.5 33.8 17.13 1.3 34.63.9 52.24-1-3.9-14.8-15.21-32.7-30.74-32.8zM144 345.5c-9.6 2.8-19 5.3-28.2 7.4-8 14.4-20.49 34.1-22.38 50.8.74 17 5.02 31.9 10.58 46.4 46.3-32.7 51.8-65.4 40-104.6z"></path></svg></div><span data-en="Turtle" data-ja="カメ" data-zh="海龟" data-vi="Rùa biển">거북이</span></div>
+        <div class="animal"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M349.603 42.768c-31.36-1.053-234.946 205.685-280.595 309.828 26.998-7.923 58.257-15.23 82.4-13.004 22.594 2.083 40.82 15.274 57.844 26.603 17.023 11.33 32.575 20.703 48.654 20.416 16.378-.29 32.196-11.74 49.502-24.862 17.306-13.122 36.175-27.944 60.272-27.812 6.093.033 12.397.946 18.79 2.505-56.174-100.224-21.42-289.766-36.062-293.598-.255-.04-.523-.065-.805-.074zm21.586 312.37c-24.097-.13-42.966 14.69-60.272 27.813-17.306 13.123-33.124 24.573-49.502 24.864-16.08.287-31.63-9.086-48.654-20.416-17.023-11.33-35.25-24.52-57.844-26.603-25.39-2.34-58.66 5.86-86.557 14.234-27.895 8.372-50.07 17.28-50.07 17.28l6.706 16.702s21.492-8.624 48.54-16.743c27.047-8.12 60-15.37 79.73-13.55 16.277 1.5 32.278 12.186 49.523 23.663 17.244 11.476 36 23.838 58.946 23.43 24.043-.43 42.793-15.428 60.057-28.518 17.264-13.09 32.97-24.245 49.3-24.156 17.393.094 46.024 13.347 68.952 27.23 22.928 13.882 40.662 27.745 40.662 27.745l11.09-14.176s-18.476-14.464-42.43-28.967c-23.954-14.504-52.877-29.696-78.178-29.834zm1.91 41.12c-24.097-.132-42.966 14.69-60.272 27.812-17.306 13.122-33.124 24.572-49.502 24.864-16.08.286-31.63-9.087-48.654-20.416-17.023-11.33-35.25-24.52-57.844-26.604-25.39-2.34-58.66 5.86-86.557 14.234-27.895 8.374-50.07 17.28-50.07 17.28l6.708 16.703s21.49-8.623 48.537-16.74c27.048-8.12 60.002-15.37 79.73-13.552 16.28 1.5 32.28 12.187 49.524 23.664 17.244 11.477 36 23.84 58.946 23.43 24.044-.43 42.795-15.427 60.06-28.518 17.263-13.09 32.966-24.245 49.296-24.156 17.394.095 46.025 13.348 68.953 27.23 22.928 13.883 40.662 27.748 40.662 27.748l11.092-14.177s-18.476-14.464-42.43-28.968c-23.955-14.504-52.88-29.696-78.18-29.834z"></path></svg></div><span data-en="Shark" data-ja="サメ" data-zh="鲨鱼" data-vi="Cá mập">상어</span></div>
+        <div class="animal"><div class="ic bg-sea"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M269.03 60.03C168.74 59.907 68.5 103.35 19.564 202.563c58.543-9.985 113.65 6.082 165.75 34 70.184-39.588 144.73-44.868 214.5-18.875 10.514-41.038 42.6-63.99 89.468-74.5-54.013-53.032-137.15-83.052-220.25-83.156zm72.126 163.407c-11.402 0-20.594 9.247-20.594 21.094 0 11.85 9.193 21.096 20.594 21.096 11.4 0 20.594-9.246 20.594-21.094 0-11.846-9.192-21.093-20.594-21.093zm-82.812 4.188c-11.402 0-20.594 9.246-20.594 21.094 0 11.845 9.193 21.092 20.594 21.092 11.4 0 20.594-9.247 20.594-21.094 0-11.85-9.192-21.095-20.594-21.095zm201.47 4.188c-4.164.11-8.78 1.334-13.94 3.812-11.792 5.665-25.755 18.744-38.624 40.813L404 282l-6.344-1.063c-27.112-4.514-46.836-.19-64.062 11.813-13.355 9.305-25.297 23.88-36.594 43.375 21.91-4.96 44.527-8.67 68.5-8.313l1.625.032c7.183-5.527 14.684-12.313 22.75-20.813-5.452 13.003-10.846 26.15-17.938 37.91-.017.032-.044.06-.062.092-10.86 19.943-33.42 36.072-55.594 49.72 30.027 21.8 61.94 26.562 90 18.906 31.256-8.527 57.875-32.584 70.565-67.656 10.892-30.1 14.177-55.068 12.562-73.625-1.614-18.557-8.06-30.293-15.47-35.875-3.703-2.79-7.76-4.426-12.373-4.656-.577-.03-1.156-.047-1.75-.03zM52.31 268.406c-16.702.463-26.298 6.886-31.28 17.25-5.316 11.055-5.09 28.77 4.812 50.906 9.902 22.137 29.235 48.22 59.843 74.938 35.545 31.025 79.76 41.25 119.563 31.28 36.588-9.163 69.667-35.298 89.125-79.905-20.686-.45-39.67-1.264-56.656-6.28-.13-.03-.25-.065-.376-.095-30.142-7.197-48.195-22.108-71.22-44.906 17.366 9.184 32.465 14.25 46 16.594l.127-.063c25.762-15.026 38.305-20.79 59.5-27.156-48.484-31.7-90.278-26.67-129.22-3.284l-2.218 1.344h-5.344l-2.314-1.467c-31.643-20.31-58.067-28.794-76.906-29.157-1.177-.022-2.324-.03-3.438 0z"></path></svg></div><span data-en="Crab" data-ja="カニ" data-zh="螃蟹" data-vi="Cua">꽃게</span></div>
+        <div class="animal"><div class="ic bg-teal"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M260.004 19.164c-9.648 1.39-19.07 2.235-23.43 4.054-2.557 1.067-2.826 1.534-3.11 2.4-.282.863-.543 3.853 1.932 9.88l3.643 8.873-9.085 3.073c-28.644 9.69-47.62 38.362-48.017 63.627-.696 44.055 39.936 82.666 61.355 119.49 6.824 11.732 4.738 25.54-.455 39.22-5.193 13.676-13.8 28.374-23.465 44.36-19.33 31.972-42.898 68.978-52.547 106.822-6.672 26.167 3.367 43.43 19.096 55.682 15.73 12.253 38.023 17.54 50.17 15.902 19.262-2.595 32.47-15.11 39.91-30.416 7.44-15.305 7.876-33.077 3.17-42.47-3.16-6.31-9.583-11.794-16.926-15.014-7.343-3.22-15.397-3.924-20.447-2.48-16.272 4.65-21.495 15.99-22.44 28.195-.404 5.208.382 10.223 1.61 14.37 2.89-4.933 6.16-9.945 9.764-14.31 3.488-4.22 7.043-8.04 12.565-10.255 2.76-1.107 6.33-1.676 9.868-.705 3.537.972 6.495 3.364 8.492 6.053 3.54 4.77 4.53 10.117 4.555 15.86.024 5.746-1.222 11.948-4.322 17.796-6.202 11.696-21.378 20.488-41.666 16.45-17.63-3.51-30.796-14.66-35.545-29.497-4.75-14.838-1.416-32.257 9.16-48.82 22.857-35.8 62.226-57.237 93.674-80.788 15.724-11.776 29.463-23.952 38.73-37.89 9.267-13.94 14.37-29.483 13.02-49.9-1.37-20.728-15.83-40.585-36.8-58.366-20.97-17.783-47.835-33.06-71.06-44.968l-.004-.002-.006-.002c-3.178-1.635-5.58-4.987-6.383-7.943-.8-2.957-.547-5.49-.054-7.727.984-4.473 3.063-8.143 5.878-11.404 2.815-3.262 6.48-7.02 13.35-6.627 3.434.196 7.09 2.23 9.175 4.803 1.98 2.443 2.96 5.102 3.602 7.96.035-.044.51.51 2.578 1.336 2.998 1.2 8.278 2.27 14.746 2.65 12.935.754 30.663-1 47.942-5.302 18.94-4.715 38.375-.027 54.477 4.852 3.38 1.024 5.777 1.828 8.823 2.826-.08-.308-.25-.606-.32-.914-2.138-9.455-.64-18.675 1.34-26.57.6-2.397 1.268-4.403 1.925-6.547-12.96 4.157-28.064 6.265-42.94 4.624-18.95-2.09-38.058-11.507-47.237-30.97-10.787-2.446-18.605-8.153-24.193-14.274-5.4-5.917-9.345-11.812-14.103-16.996zm11.46 37.718c7.955 0 14.403 6.28 14.403 14.03 0 7.748-6.448 14.03-14.402 14.03-7.954 0-14.402-6.282-14.402-14.03 0-7.75 6.448-14.03 14.402-14.03zm-46.49 86.364c45.517 40.05 69.796 73.63 73.883 104.927 2.044 15.65-1.495 30.552-9.78 43.48-8.286 12.926-20.992 23.986-37.276 33.895l-9.357-15.377c14.73-8.96 25.218-18.464 31.48-28.23 6.26-9.768 8.62-19.69 7.085-31.435-3.068-23.488-23.848-54.964-67.924-93.746zm-101.453 19.77c11.56 35.447 39.336 66.16 72.933 93.74 1.728-6.023 3.852-12.013 7.01-17.6 3.29-5.82 7.986-11.18 13.998-15.04-10.137-14.124-22.746-29.812-33.214-47.34a53.774 53.774 0 0 1-2.85-.09c-8.232-.495-18.54-2.312-29.166-4.85-10.046-2.398-20.136-5.463-28.71-8.82z"></path></svg></div><span data-en="Seahorse" data-ja="タツノオトシゴ" data-zh="海马" data-vi="Cá ngựa">해마</span></div>
+        <div class="animal"><div class="ic bg-navy"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M162.624 52.61C97.727 52.9 43.2 71.024 20.26 77.065c180.533-16.45 207.453 29.552 202.45 80.002-18.22 37.848-25.254 55.3-27.918 70.57-.1-.087-.194-.175-.297-.263-.137 1.532-.252 3.068-.353 4.604-1.174 9.332-.916 18.495-.844 31.853.232 42.953 20.353 78.605 35.563 123.858-19.41 34.982-62.905 40.407-111.138 40.017 15.68 4.238 57.39 35.154 183.93-18.266-18.39 38.19-101.927 66.29-104.35 80.708 95.706-8.18 156.83-50.263 172.442-113.7 26.875-16.655 51.02-37.67 71.22-88.49 4.977-15.1 26.364-16.513 42.844-20.37 8.092-1.892 12.803-17.88 0-19.664-16.856-3.743-41.087-1.758-50.568-18.963C359.963 85.33 251.557 52.22 162.624 52.61zM68.11 170.79c-6.35-.04-11.513.988-14.995 3.296 52.984 29.347 72.777 42.044 73.205 52.064.306 18.476-56.007 23.49-57.59 33.362-.602 3.75 45.222 28.75 51.972 38.277 8.175 14.697-18.264 35.887-52.675 58.995 7.18 11.277 72.52-13.598 116.69-36.805-7.365-34.743-12.074-70.132-6.827-105.548-32.393-23.226-82.256-43.47-109.78-43.643zm309.805 34.105c17.18 0 31.3 14.12 31.3 31.3s-14.12 31.3-31.3 31.3-31.298-14.12-31.298-31.3 14.12-31.3 31.298-31.3zm-71.578 12.435c4.01.062 8.036.29 12.076.705l.487.05.478.102c7.506 1.608 10.558 7.368 12.705 12.56 2.147 5.19 3.38 11.144 4.006 17.52 1.25 12.75.433 26.886-5.97 37.98-3.817 6.613-9.487 8.915-16.46 11.564-6.97 2.65-15.513 4.687-25.05 5.833-19.078 2.29-42.133 1.066-62.616-8.352l-19.9-9.147 20.58-7.487c9.96-3.622 17.247-7.86 22.49-11.594-8.457-3.524-18.93-9.306-28.448-18.88l-10.3-10.36 13.886-4.54c26.63-8.707 53.964-16.39 82.035-15.952zm71.578 5.565c-7.45 0-13.298 5.85-13.298 13.3 0 5.78 3.525 10.582 8.582 12.45a13.773 13.008 0 0 1-1.802-6.397 13.773 13.008 0 0 1 13.773-13.008 13.773 13.008 0 0 1 4.546.746c-2.2-4.245-6.607-7.09-11.8-7.09zm-71.863 12.443c-19.507-.27-39.51 4.09-59.924 10.098 11.728 7.197 22.06 8.86 22.06 8.86l14.735 2.25-8.855 11.99s-3.546 4.686-10.194 10.02c-2.56 2.052-5.814 4.29-9.447 6.55 10.906 1.81 22.13 1.855 32.033.665 8.256-.99 15.592-2.804 20.81-4.786 5.216-1.982 8.043-5.09 7.26-3.736 2.872-4.975 4.633-17.148 3.645-27.227-.494-5.038-1.58-9.627-2.724-12.393-.48-1.16-.863-1.54-1.085-1.813-2.764-.23-5.53-.438-8.313-.476z"></path></svg></div><span data-en="Fish" data-ja="魚" data-zh="小鱼" data-vi="Cá">물고기</span></div>
+      </div>
+      <p class="caption" data-en="Shapes may vary by product and period." data-ja="形の種類は製品や時期により異なる場合があります。" data-zh="造型种类可能因产品和时期而异。" data-vi="Hình dạng có thể khác nhau tùy sản phẩm và thời điểm.">모양 구성은 제품과 시기에 따라 다를 수 있습니다.</p>
+    </section>
+    <section class="block">
+      <h2 data-en="2.2 Flavors" data-ja="2.2 味" data-zh="2.2 口味" data-vi="2.2 Hương vị">2.2 맛</h2>
+      <div class="flavors">
+        <div class="callout flavor"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M266.9 31.85C158.6 30.52 30.27 148.3 32 256c1.82 113.4 142.9 231.4 256 224 95.5-6.2 189.9-119.7 189.8-215.4C477.7 161.1 375.4 36.94 272 32c-1.7-.08-3.4-.13-5.1-.15zm24.8 20.97c1 .04 1.9.18 2.9.41 16.7 4.1 27.3 37.42 15 49.47-12 11.8-44 .6-48-15.74-3.5-14.32 15.1-34.72 30.1-34.14zM135.4 131.4c1.4 0 2.7.2 4 .5 17.9 4.1 31.6 34.3 22.5 50.3-7.5 13.1-30.6 9.8-45 5.2-8.9-2.8-21.07-9.3-20.95-18.7.23-17.2 20.55-36.9 38.15-37.3h1.3zm238.7 69.5h1.2c12.1.2 24.7 14.9 25 27 .3 10.6-10.4 22.9-21 24-11.5 1.2-26.1-9.5-27.7-21-1.7-12.4 10-29.2 22.5-30zm-141 105.7c15.4 0 26 22.1 27 37.5.7 11.9-5.4 29.7-17.2 31.5-16.1 2.5-33.8-17.6-35.3-33.8-1.3-14.4 11-35.2 25.5-35.2zm188.6 1.1c1.2 0 2.2.1 3.3.4 11.7 3.2 17.8 26.9 9 35.2-8.5 8.1-30.9.9-33.7-10.5-2.5-10.2 10.6-24.8 21.4-25.1zm-269.6 19.9c19.2-.5 36 30.2 30.8 48.7-3.7 13.1-23.1 18.2-36.8 18-9-.1-21.4-4-24-12.7-5.9-19.7 9.4-53.4 30-54zm166.2 87.6c.3 0 .7.1 1 .1 11.3 1.1 21.2 17.4 18.8 28.5-2.2 10.1-16.2 18.7-26.3 16.5-8.8-1.9-15.8-13.5-14.9-22.5 1-10.2 11.2-22.8 21.4-22.6z"></path></svg></div><div><div class="tagline" data-en="Original" data-ja="定番" data-zh="原味" data-vi="Truyền thống">오리지널</div><h3 data-en="Roasted Seasoning" data-ja="ロースト味" data-zh="炒香调料味" data-vi="Vị gia vị rang">볶음양념맛</h3><p data-en="The signature sweet-and-salty flavor. Try this one first." data-ja="甘じょっぱい味がしっかりしみた定番の味です。初めてならこの味がおすすめです。" data-zh="甜咸调料均匀入味的招牌口味，第一次吃推荐这一款。" data-vi="Vị ngọt mặn đặc trưng. Lần đầu thử nên chọn vị này.">달콤짭짤한 양념이 고루 밴 대표 맛입니다. 처음이라면 이 맛부터 권합니다.</p></div></div>
+        <div class="callout flavor"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M446.738 28.814c-25.117 13.687-48.889 42.68-61.957 71.809-7.818-2.893-16.676-4.618-25.513-4.545-14.73.121-29.385 5.227-39.008 18.168.886.005 1.774.018 2.666.05 12.22.443 24.958 3.41 37.304 8.102 22.98 8.734 45.207 23.286 58.29 41.83 12.723-30.603-.83-45.203-17.569-55.43 11.733-25.618 34.789-53.49 54.4-64.177zM319.824 132.261a58.819 58.819 0 0 0-6.894.35c-11.725 1.322-19.854 5.705-24.686 14.477-45.314 82.267-40.39 117.237-53.092 156.177-6.35 19.47-17.347 39.092-40.322 63.21-22.975 24.116-57.954 53.12-113.379 93.007-12.743 9.171-20.766 16.8-24.03 21.39-.686.967-.496.828-.773 1.417 2.1.465 6.218 1.262 13.534.709 9.923-.751 23.7-3.263 40.53-7.672 85.471-22.392 164.479-75.553 220.118-132.317 27.82-28.381 49.794-57.658 63.861-84.048 14.068-26.39 19.84-49.872 17.239-65.627-3.273-19.817-29.295-43.162-58.096-54.11-10.8-4.105-21.814-6.517-31.592-6.908a69.925 69.925 0 0 0-2.418-.055zm1.977 17.813c1.725.06 3.385.555 4.967 1.533-22.945 39.64-46.91 81.1-60.47 138.438-22.95-11.989 25.686-141.007 55.503-139.971z"></path></svg></div><div><div class="tagline" data-en="For spice lovers" data-ja="辛いのが好きなら" data-zh="爱吃辣的你" data-vi="Cho người mê cay">매운맛을 좋아한다면</div><h3 data-en="Spicy" data-ja="ピリ辛味" data-zh="香辣味" data-vi="Vị cay">매콤한맛</h3><p data-en="A kick of heat on the classic seasoning keeps you reaching for more." data-ja="定番の味付けにピリッとした辛さを加えた、手が止まらない味です。" data-zh="在经典调味上加点辣，让人一口接一口。" data-vi="Thêm chút cay vào vị truyền thống, ăn mãi không chán.">기본 양념에 매콤함을 더해 자꾸 손이 가는 맛입니다.</p></div></div>
+      </div>
+    </section>
+    <section class="block">
+      <h2 data-en="2.3 Play" data-ja="2.3 遊びの要素" data-zh="2.3 游戏元素" data-vi="2.3 Yếu tố vui chơi">2.3 놀이 요소</h2>
+      <div class="plays">
+        <div class="play"><div class="ic bg-accent"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M172 18c-.7 1.85-1.5 3.8-2.1 5.9-3.5 10.93-5.1 23.89-.5 33.29.5 1.02.8 1.28 1.2 2.07 4.9-4.07 13-9.15 24.8-8.79 9.8.29 17.9 6.02 22.6 13.13 4.7 7.11 6.9 15.56 7.3 24 .4 8.43-.9 16.9-4.5 24.3-3.6 7.4-10.3 14.2-19.5 15.5-15.1 2.2-26-6.1-31.5-9.7-.9-.5-1.3-.6-1.8-.9-.3.5-.4.5-.9 1.7-.5 1-.9 8.2 1.2 17.6.8 3.4 1.7 7.1 2.9 10.9 20.6-.5 40.8 1.1 55.3 6.7 7.4 2.8 12.6 5.3 16.2 10.5 3.6 5.2 2.7 12.1 1.2 16-2.9 7.8-6.5 12.2-5.4 22.2.5 3.8 1.6 5 4 6.3 2.4 1.3 6.5 2 10.9 1.3 8.8-1.2 16.9-7.2 17.8-13.4 1.3-8.9-.6-8.7-3.9-12.8-.8-1.1-2-2.4-2.9-4.9-.9-2.6-.7-6.8.8-9.5 2.9-5.4 6.5-6.9 12.1-9.9 8.8-4.8 18.6-3.8 29.3-2.1 7.5 1.2 15.6 3.1 23.8 5.2-2.3-9.1-4.4-18.1-5.7-26.5-1.7-11.3-2.4-21.7 2.7-30.9 1.8-3.1 3.2-5.48 5-7.56 1.7-2.08 3.8-4.37 7.9-5.24 4.1-.88 8.4 1.3 10.2 3.01 1.9 1.71 2.7 3.1 3.5 4.31 1.6 2.38 2.9 4.18 4.1 4.98 1.2.9 2.1 1.6 5.8 1 2.5-.3 4.9-2 7.1-5.6 2.3-3.56 3.9-8.87 4.2-14.02.2-5.15-.8-10.02-2.6-12.92-1.7-2.89-3.2-4.14-7.1-4.36-5.2-.3-7.3.68-8.5 1.45-1.2.76-1.7 1.5-2.7 3.21-.6.85-.7 2.09-3.9 4.31-1.6 1.11-4.9 2.13-7.6 1.55-2.8-.59-4.3-1.97-5.3-2.97-3.9-3.97-4.4-6.59-7.5-13.06-7.5-15.61-6.7-32.44-4-45.3zm173.1 0c-2.6 10.87-4.4 25.98 1.1 37.49.1.13.1.17.2.3.3-.21.5-.44.8-.64 4.7-3.01 11.2-4.79 19.3-4.32 9.5.54 17.4 6.12 21.6 13.14 4.2 7.01 5.5 15.14 5 23.1-.4 7.96-2.6 15.83-6.8 22.63-4.2 6.7-11 12.6-19.8 13.8-7.6 1.1-14.5-.9-19.1-4.2-1.9-1.4-3.3-2.9-4.6-4.4-1 2.9-1.6 9.6-.3 18.6 1.5 9.8 4.6 21.8 7.8 34 0 .1 0 .2.1.2 8.7 2.3 17.2 4.3 24.8 5.5 10.2 1.6 18.6 1.5 22.6 0 2-.7 2.7-1.2 3.5-1.7 0-.1 0-.1-.1-.2-3.9-5.5-14.1-16.9-12.9-33.9.7-9.7 7.4-17.6 15.1-20.8 3.9-1.6 8-2.4 12.1-2.6 4.2-.2 8.4.1 12.6.9 8.3 1.5 16.5 4.8 23.4 9.7 6.9 4.9 12.8 11.7 14.1 20.8 2 13.8-5.3 23.4-9.3 28.2l.2.2c5.9 2.8 19.2 1.4 30.6-2.3 2.4-.7 4.7-1.6 6.9-2.4V18zm73.3 114c-3.3 0-6.2.5-8.1 1.2-3 1.3-3.8 1.9-4 5.4-.7 9.6 4.5 15.1 9.6 22.3 1.3 1.8 2.6 3.7 3.6 6.2 1.1 2.6 1.7 6.4.6 10-2.4 7.3-8.5 10.2-16.1 13-9.6 3.6-20.2 2.7-31.7.9-5.5-.9-11.2-2.1-17-3.5 1.3 5.6 2.5 11.2 3.3 16.6 1.8 11.6 2.5 22.4-1.9 32-3.1 6.9-4.1 10.8-9.8 14.5-2.8 1.8-8.1 2.1-11 .8-2.8-1.3-3.9-2.7-5-3.8-4.2-4.3-5.1-7.4-15.4-6.8-3.7.2-4.8 1.2-6.3 4.2-1.5 2.9-2.3 8-1.8 13.3.6 5.4 2.4 10.8 4.7 14.2 2.2 3.5 4 4.3 5.3 4.3 7 .1 10.8-3.3 17.4-6.7 3.3-1.8 8.8-3.9 14.6-1.6 5.7 2.3 8.7 7 11.6 12.9 4.9 10.1 7 24.3 7.7 40.1.9-.1 1.9-.3 2.8-.5 11.2-1.9 21.6-2.8 31.2.7 3.8 1.4 6.7 2.7 9.4 4.5 2.6 1.8 5.5 4.6 6.4 8.7.9 4.2-.7 7.9-2.1 10.1-1.4 2.3-2.9 3.7-4.3 5.2-5.7 5.7-10.4 9.2-9.3 17.1.4 2.8 2.2 5.4 6.5 7.9 4.2 2.6 10.5 4.5 16.8 5 6.3.5 12.5-.4 16.5-2.1 3.9-1.7 5-3.1 5.3-5.2 1.1-7.3-3-11.5-8.1-18.3-2.5-3.4-6.1-7.8-5.5-14.7.6-6.9 5.9-11.9 12.5-15.7 14.9-8.4 32.3-4.9 45.7-.6.5.2 1 .3 1.5.5V188.2c-.5.2-.9.3-1.4.5-13.1 4.2-29.5 8.3-44 1.2-2.9-1.4-5.3-2.8-7.5-4.7-2.2-2-4.3-4.8-4.9-8.4-.5-3.6.7-6.8 1.8-8.8 1.2-2 2.4-3.4 3.4-4.7 4.4-5 7.6-7.3 6.4-15.3-.3-2.4-2.4-5.7-6.7-8.8-4.3-3-10.4-5.5-16.3-6.6-2.2-.4-4.4-.6-6.4-.6zm-241.1 33h-.6l1.3 4.1c3.7 12 7.5 24.3 9.6 35.7 2 11.4 2.9 22.1-2 31.7-1.7 3.4-3.3 6-5.3 8.4-2 2.3-5.1 4.9-9.6 5.1-4.4.2-7.7-2.2-9.5-4-1.7-1.7-2.8-3.2-3.8-4.7-2.2-3-4.1-5.6-6.2-7.1-2-1.6-3.8-2.5-8.2-2-3.1.4-5.5 2.1-8 6.2-2.4 4.2-4.1 10.4-4.5 16.7-.3 6.3.8 12.6 2.7 16.7 1.9 4.1 3.7 5.5 6.1 5.8 8 1.2 12.5-2.9 19.4-7.7 3.4-2.4 7.6-5.7 14.4-5.2 6.8.5 11.9 5.8 15.4 12.1 4.9 9 3.7 18.9 1.9 29.9-1.9 10.9-5.2 23.1-8.5 35.3-.2.7-.4 1.3-.6 2 17.5-1 33.9-4 41.8-7.9.1 0 .1 0 .1-.1-2.9-4.5-4.6-10.8-4.2-18.7.4-9.6 5.8-17.5 12.5-22.1 6.7-4.6 14.6-6.5 22.4-6.8 7.8-.3 15.5 1 22.1 4.6 6.7 3.6 12.7 10.5 12.9 19.3.2 10.3-3.8 17.7-5.9 21.1 1 .8 2.4 1.8 4.6 3 1.9 1.1 8.6 1.9 17.6.4 9-1.4 20.2-4.4 31.7-7.5 4.6-1.2 9.2-2.5 13.8-3.7-.7-16.3-3.2-30.8-5.9-36.3-.8-1.8-1.4-2.5-1.9-3.1-3.8 2-12.7 8.8-25.8 8.6-8.9-.1-15.8-5.9-20.1-12.4-4.2-6.5-6.7-14.3-7.5-22.2-.8-8-.1-16.2 3.7-23.5 3.8-7.3 11.7-13.3 21.3-13.9 11.6-.6 19.7 4.2 24.6 8.1.4-.9.8-1.2 1.3-2.3 1.5-3.4 2-11.6.4-21.8-1.1-7.3-3-15.7-5.2-24.3-11.6-3-22.7-5.9-31.8-7.3-9.3-1.5-16.3-.7-17.9.1-.9.5-1.1.8-1.8 1.2 2.9 4.6 6.4 12.4 4.9 22.7-2.5 17-18.3 26.6-33.1 28.7-7.4 1-15.2.3-22-3.4-6.8-3.7-12.3-11.1-13.3-20.1-1.7-15.5 5-26.6 6.4-30.5-.7-.5-2.5-1.7-6.9-3.4-8.9-3.4-25.4-5.4-42.8-5.5zm-19.3.8c-18.8 1.5-36.2 5.5-43 9.2-1.8 1-2.6 1.7-3.2 2.3 2.6 3.9 10.7 13.3 9.5 27.2-.7 8.7-7.1 15.4-14 18.4-6.9 3.1-14.59 3.7-22.28 2.8-7.68-1-15.4-3.6-21.94-8.2-6.54-4.7-11.98-12-13.11-21.1-1-8 .83-14.9 3.96-19.7 1.16-1.8 2.43-3.2 3.67-4.4-.15-.1-.16-.1-.32-.2-9.19-4.7-22.44-3.7-33.62-.6-2.01.5-3.87 1.1-5.66 1.7v166.3c1.77.6 3.62 1.2 5.61 1.7 11.14 3.1 24.39 4.2 33.75-.5 1.85-.9 2.57-1.5 3.56-2.2-3.68-4.6-10.31-14-8.81-28 1.01-9.3 6.82-16.7 13.8-20.9 6.98-4.2 15.06-5.8 23.03-5.8 7.96 0 15.86 1.7 22.76 5.6 6.8 3.8 12.9 10.5 14.1 19.3 1.7 13-5.2 22-8.9 26.4.6.4.7.6 1.8 1.2 6.4 3.6 24.6 7.1 43.9 7.8.7-2.3 1.3-4.5 1.9-6.8 3.3-12.2 6.5-24.1 8.1-33.6 1.6-9.6.9-16.8.1-18.2-.8-1.5-1.1-1.8-1.4-2.2-.5.3-1.2.6-2.3 1.4-5.7 3.9-16.7 13-32.3 10.7-9.4-1.3-16.2-8.4-19.8-16-3.6-7.7-4.8-16.5-4.3-25.2.4-8.7 2.5-17.5 6.9-24.9 4.4-7.5 11.9-13.9 21.6-15 8.5-.9 15.9 1.7 20.9 5.5 3.6 2.6 5.9 5.5 7.8 8 1.3-3.1 1.8-10.3 0-19.8-1.7-9.8-5.3-21.6-9-33.5-.9-2.9-1.9-5.8-2.8-8.7zm-69.15 136c-5.26 0-10.41 1.2-13.69 3.2-3.28 2-4.77 3.9-5.15 7.4-1.03 9.7 2.36 11.6 6.69 17.1 1.09 1.4 2.36 3 3.34 5.6.99 2.6 1.15 6.7-.27 9.9-2.82 6.3-7.52 8.4-14.37 11.9-15.82 7.8-33.29 5.3-46.58 1.7-.28-.1-.54-.2-.82-.3V494h136.3c-2.6-11.7-3.1-26.4 4.5-39.8 3.3-5.8 4.8-9.1 9.1-12.2 2.1-1.6 6.2-2.9 9.4-2.1 3.2.7 4.8 2.2 5.8 3.1 2 1.8 2.6 2.5 3.7 3s2.6 1.1 6.6.6c1.6-.2 4.1-1.7 6.5-6 2.5-4.2 4.4-10.5 4.9-16.7.5-6.1-.5-12.1-2.2-15.6-1.7-3.5-2.9-4.6-6.4-4.8-4.6-.3-6.6.8-8.6 2.4-2 1.6-3.7 4.2-5.3 7-.9 1.3-1.6 2.7-3.1 4.5-.7.9-1.7 2-3.6 3-1.8 1.1-5 1.7-7.6 1-5.3-1.3-6.6-4.5-7.9-6.8-1.3-2.4-2.4-5-3.8-8.6-3.6-9.7-2.6-20.5-.6-32.2.7-3.8 1.5-7.8 2.4-11.8-19-.7-36.4-3.4-48.2-9.9-6-3.4-10.72-6.3-12.42-12.9-.84-3.3-.1-6.9 1-9.1 1.08-2.3 2.32-3.7 3.32-5 4.3-5.1 7.1-6.6 6.1-14.1-.3-2.1-1.5-4-5-5.9-4.72-2.1-9.73-3.3-14.05-3.3zm378.75 35.6c-4.7 0-8.9.8-12 2.5-1.7 1-2.2 1.5-2.7 1.8.3.5.5 1.1 1.3 2.2 4.1 5.4 13.8 16.1 11.5 31.6-1.3 9.3-8.5 16-16.1 19.2-7.7 3.2-16.3 4.1-25 3.4-8.6-.7-17.2-3-24.6-7.4-7.3-4.4-13.8-11.6-15-21-2.1-15.2 7.3-25.2 12.7-30.6-.5-.2-.5-.2-1.2-.5-3.9-1.4-12.1-1.5-22 .2-1.8.3-3.7.6-5.6 1-.4 21.7-3 43.6-8.9 58.7-2.9 7.5-5.4 12.9-11.4 16.1-3.1 1.6-6.8 2-9.7 1.5-2.8-.6-4.9-1.6-6.8-2.6-7.5-4-12.5-8.5-23-8.1-3.7.1-4 .7-5.2 3.5-1.1 2.8-1.6 8.2-.5 13.8 1 5.6 3.4 11.4 6.2 15.2 2.7 3.8 5.2 4.9 6.3 5 6.7.1 7.1-2.2 12.1-6.4 1.2-1.1 2.8-2.5 5.6-3.4 2.8-.9 6.8-.5 9.5.9 5.5 2.9 7.5 6.8 11 13 8.3 14.7 6.2 31.9 3.2 45.3-.1.6-.3 1.1-.4 1.7H494V343.2c-2.2-.8-4.5-1.7-6.9-2.4-6.4-2.1-13.4-3.3-19.5-3.4z"></path></svg></div><div><h3 data-en="A box full of games" data-ja="遊べるパッケージ" data-zh="能玩的包装盒" data-vi="Hộp bánh có trò chơi">놀이가 있는 상자</h3><p data-en="Mazes and quizzes make it fun before the first bite." data-ja="迷路やクイズで、食べる前から楽しめます。" data-zh="迷宫、问答等游戏，吃之前就很开心。" data-vi="Mê cung, câu đố giúp vui ngay từ trước khi ăn.">미로 찾기·퀴즈 같은 놀이로 먹기 전부터 즐겁습니다.</p></div></div>
+        <div class="play"><div class="ic bg-sea"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"></path></svg></div><div><h3 data-en="Guess the shape" data-ja="形当て" data-zh="猜猜造型" data-vi="Đoán hình">모양 맞히기</h3><p data-en="Guess which sea animal you just picked." data-ja="取り出したお菓子がどの海の動物か当てる楽しさがあります。" data-zh="猜猜拿出的饼干是哪种海洋动物。" data-vi="Đoán xem chiếc bánh vừa lấy là con vật biển nào.">꺼낸 과자가 어떤 바다 동물인지 맞혀 보는 재미가 있습니다.</p></div></div>
+        <div class="play"><div class="ic bg-teal"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96 224c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm448 0c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm32 32h-64c-17.6 0-33.5 7.1-45.1 18.6 40.3 22.1 68.9 62 75.1 109.4h66c17.7 0 32-14.3 32-32v-32c0-35.3-28.7-64-64-64zm-256 0c61.9 0 112-50.1 112-112S381.9 32 320 32 208 82.1 208 144s50.1 112 112 112zm76.8 32h-8.3c-20.8 10-43.9 16-68.5 16s-47.6-6-68.5-16h-8.3C179.6 288 128 339.6 128 403.2V432c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48v-28.8c0-63.6-51.6-115.2-115.2-115.2zm-223.7-13.4C161.5 263.1 145.6 256 128 256H64c-35.3 0-64 28.7-64 64v32c0 17.7 14.3 32 32 32h65.9c6.3-47.4 34.9-87.3 75.2-109.4z"></path></svg></div><div><h3 data-en="A snack for sharing" data-ja="みんなで分けるおやつ" data-zh="一起分享的零食" data-vi="Món ăn vặt để chia sẻ">함께 나누는 간식</h3><p data-en="Bite-size and easy to share with friends and family." data-ja="ひと口サイズで、友だちや家族と分けやすいです。" data-zh="一口大小，方便与朋友家人分享。" data-vi="Vừa miệng, dễ chia cùng bạn bè và gia đình.">한입 크기라 친구·가족과 나눠 먹기 좋습니다.</p></div></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="page">
+    <div class="running-head"><span data-en="Goraebap Product Profile" data-ja="Goraebap 製品紹介書" data-zh="Goraebap 产品介绍" data-vi="Giới thiệu sản phẩm Goraebap">고래밥 제품 소개서</span><span data-en="3. Why it's loved" data-ja="3. 愛される理由" data-zh="3. 受欢迎的原因" data-vi="3. Lý do được yêu thích">3. 사랑받는 이유</span></div>
+    <div class="eyebrow" data-en="3. Why it's loved, and by whom" data-ja="3. 愛される理由と消費者" data-zh="3. 受欢迎的原因与消费者" data-vi="3. Lý do được yêu thích và người dùng">3. 사랑받는 이유와 소비자</div>
+    <h1 data-en="Why it's been loved for 40+ years" data-ja="40年以上愛される理由" data-zh="四十多年深受喜爱的原因" data-vi="Vì sao được yêu thích hơn 40 năm">40년 넘게 사랑받는 이유</h1>
+    <section class="block">
+      <h2 data-en="3.1 Three reasons" data-ja="3.1 3つの理由" data-zh="3.1 三个理由" data-vi="3.1 Ba lý do">3.1 세 가지 이유</h2>
+      <div class="reasons">
+        <div class="callout reason"><div class="num" data-fit data-en="40+ yrs" data-ja="40年+" data-zh="40年+" data-vi="40+ năm">40년+</div><h3 data-en="A steady long-seller" data-ja="根強いロングセラー" data-zh="经久不衰的长销品" data-vi="Bán chạy bền bỉ">꾸준한 롱셀러</h3><p data-en="A familiar taste passed down since 1984." data-ja="1984年の発売以来、世代を超えて親しまれる味です。" data-zh="自1984年上市以来跨越世代的熟悉味道。" data-vi="Hương vị quen thuộc qua nhiều thế hệ từ năm 1984.">1984년 출시 이후 세대를 넘어 이어진 익숙한 맛입니다.</p></div>
+        <div class="callout reason"><div class="num c-sea" data-fit data-en="1 bite" data-ja="ひと口" data-zh="一口" data-vi="1 miếng">한입</div><h3 data-en="Easy size" data-ja="気軽なサイズ" data-zh="小巧无负担" data-vi="Kích cỡ vừa phải">부담 없는 크기</h3><p data-en="Kids and adults enjoy it anytime." data-ja="子どもも大人も、いつでも気軽に楽しめます。" data-zh="大人小孩随时都能轻松享用。" data-vi="Trẻ em và người lớn đều dễ dàng thưởng thức.">아이도 어른도 언제든 가볍게 즐깁니다.</p></div>
+        <div class="callout reason"><div class="num c-teal" data-fit data-en="8+ shapes" data-ja="8種類+" data-zh="8种+" data-vi="8+ hình">8가지+</div><h3 data-en="Many shapes" data-ja="いろいろな形" data-zh="造型多样" data-vi="Nhiều hình dạng">다양한 모양</h3><p data-en="Spot different sea animals in every bag." data-ja="袋ごとにいろんな海の動物を探す楽しさがあります。" data-zh="每袋都能找到不同的海洋动物。" data-vi="Mỗi túi là một lần tìm các con vật biển.">봉지마다 여러 바다 동물을 찾는 재미가 있습니다.</p></div>
+      </div>
+    </section>
+    <section class="block">
+      <h2 data-en="3.2 Who enjoys it" data-ja="3.2 誰が楽しむか" data-zh="3.2 谁在享用" data-vi="3.2 Ai thích Goraebap">3.2 누가 즐기나</h2>
+      <table>
+        <thead><tr><th data-en="Who" data-ja="対象" data-zh="对象" data-vi="Đối tượng">대상</th><th data-en="What they like" data-ja="好きなところ" data-zh="喜欢的地方" data-vi="Điểm yêu thích">좋아하는 점</th><th data-en="Best for" data-ja="ぴったりの場面" data-zh="适合场景" data-vi="Phù hợp khi">잘 맞는 상황</th></tr></thead>
+        <tbody>
+          <tr><td data-en="<b>Kids</b>" data-ja="<b>子ども</b>" data-zh="<b>儿童</b>" data-vi="<b>Trẻ em</b>"><b>어린이</b></td><td data-en="Cute sea-animal shapes, box games" data-ja="かわいい海の動物の形、箱の遊び" data-zh="可爱的海洋动物造型、包装盒游戏" data-vi="Hình con vật biển dễ thương, trò chơi trên hộp">귀여운 바다 동물 모양, 상자 놀이</td><td data-en="After-school snack, shape guessing" data-ja="放課後のおやつ、形当て遊び" data-zh="课后零食、猜造型游戏" data-vi="Ăn vặt sau giờ học, chơi đoán hình">방과 후 간식, 모양 맞히기 놀이</td></tr>
+          <tr><td data-en="<b>Adults</b>" data-ja="<b>大人</b>" data-zh="<b>成人</b>" data-vi="<b>Người lớn</b>"><b>어른</b></td><td data-en="A nostalgic childhood taste" data-ja="子どもの頃の思い出の味" data-zh="儿时的回忆味道" data-vi="Hương vị tuổi thơ">어릴 적 먹던 추억의 맛</td><td data-en="A light bite when peckish; Spicy goes well with drinks" data-ja="小腹がすいたときに。ピリ辛味はおつまみにも" data-zh="嘴馋时的小点心，香辣味还能下酒" data-vi="Món nhẹ khi hơi đói, vị cay hợp để nhắm">출출할 때 가벼운 간식, 매콤한맛은 안주로도</td></tr>
+          <tr><td data-en="<b>Families</b>" data-ja="<b>家族</b>" data-zh="<b>家庭</b>" data-vi="<b>Gia đình</b>"><b>가족</b></td><td data-en="Bite-size, easy to share" data-ja="分け合いやすいひと口サイズ" data-zh="一口大小，方便分享" data-vi="Vừa miệng, dễ chia sẻ">함께 나눠 먹기 좋은 한입 크기</td><td data-en="Outings and trips; a conversation starter with kids" data-ja="お出かけや旅行のおとも、子どもとの会話のきっかけ" data-zh="出游旅行零食、与孩子聊天的契机" data-vi="Đi chơi, du lịch; mở đầu câu chuyện với con">나들이·여행 간식, 아이와 대화하는 계기</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="block">
+      <h2 data-en="3.3 Overseas" data-ja="3.3 海外では" data-zh="3.3 在海外" data-vi="3.3 Ở nước ngoài">3.3 해외에서는</h2>
+      <div class="overseas">
+        <div class="hanzi"><span lang="zh" translate="no">好多鱼</span><small data-en="Haoduoyu" data-ja="ハオドゥオユー" data-zh="hǎo duō yú" data-vi="Haoduoyu">하오둬위</small></div>
+        <div><h2 data-en="In China: “lots of fish”" data-ja="中国では「魚がいっぱい」" data-zh="在中国寓意“鱼儿多多”" data-vi="Ở Trung Quốc: “nhiều cá”">중국에서는 ‘물고기가 많다’</h2><p data-en="In China it is sold as “Haoduoyu” and has become a familiar local snack. Names and flavors vary by country, but the fun of sea-animal shapes is the same." data-ja="中国では「ハオドゥオユー」という名前で販売され、現地でもおなじみのスナックになりました。国ごとに名前や味は少し違っても、海の動物の形の楽しさは同じです。" data-zh="在中国以“好多鱼”之名销售，已成为当地人熟悉的零食。各国名称和口味略有不同，但海洋动物造型的乐趣不变。" data-vi="Tại Trung Quốc, bánh được bán với tên “Haoduoyu” và đã trở thành món snack quen thuộc. Tên và vị mỗi nước một khác, nhưng niềm vui hình con vật biển vẫn như nhau.">중국에서는 ‘하오둬위’라는 이름으로 판매되며 현지에서도 친숙한 스낵이 되었습니다. 나라마다 이름과 맛은 조금씩 달라도 바다 동물 모양의 재미는 같습니다.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="page">
+    <div class="page-bg" aria-hidden="true" style="--bg-opacity:.18">
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8F6FF"/><stop offset=".4" stop-color="#86D6F2"/><stop offset="1" stop-color="#2A93CC"/></linearGradient>
+    <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEFC6"/><stop offset="1" stop-color="#E6C77F"/></linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#wd)"/>
+  <g fill="url(#rd)" opacity=".55">
+    <polygon points="180,0 250,0 420,620 260,620"/><polygon points="430,0 470,0 600,560 500,560"/>
+    <polygon points="760,0 830,0 980,640 820,640"/><polygon points="1040,0 1080,0 1190,520 1100,520"/>
+  </g>
+  <path d="M0 26 C80 10 160 42 240 26 S400 10 480 26 S640 42 720 26 S880 10 960 26 S1120 42 1200 26 S1280 18 1280 18" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".7"/>
+  <path transform="translate(820 150) scale(1.35)" d="M388.81 85.863c-10.106.254-17.64 6.364-22.757 14.442-6.165-4.3-13.264-7.895-21.207-10.39-6.427-2.02-26.645 4.732-45.768 18.536 16.392 6.376 11.844 6.948 16.82 19.672-19.66-1.988-28.31-2.94-30.048-17.138-.314-1.5-.81-2.916-1.467-4.254-15.234 3.722-22.6 8.77-41.026 11.262-4.858 1.226 9.583-18.77 28.99-22.52-17.26-9.138-46.225-9.985-60.945-6.962-38.524 7.91-42.33 52.6-23.88 65.316 3.717-9.353 14.566-12.168 29.5-11.238-6.366 11.284-9.915 22.665-2.81 34.414 12.574-8.952 22.625-20.764 41.436-21.068 9.623 2.09 11.337 1.27 17.832-4.88l15.178 108 14.834-3.673-17.642-88.91s26.496 16.27 32.306 11.938c5.81-4.33 4.52-17.324 2.108-25.986 8.803-10.564 32.432 10.386 50.568 20.367 4.478 2.463 8.11 2.078 11.05.108 5.887 9.216 28.117 16.154 29.333 8.32-7.037-6.56-5.26-19.9-21.938-19.044 3.03-7.668 4.03-16.074 4.03-16.074.157-5.07-.863-10.5-2.957-15.952 4.736 4.108 12.537 8.33 17.173 11.89 13.703-7.19 31.292.545 35.612-7.997-12.8-13.524-33.406-21.83-50.864-15.343-3.113 1.157-4.855 2.447-5.567 3.826-2.825-4.944-6.51-9.768-10.996-14.203 3.144.37 7.633-.016 14.79-1.902 9.453-4.466 11.325-11 10.534-18.26-4.425-1.688-8.496-2.388-12.22-2.295zm-222.017 27.145c-12.067.374-20 12.273-24.922 24.664 8.988 1.977 24.257 1.042 30.202-7.024 4.057-5.503 4.395-16.866-2.81-17.558a19.48 19.48 0 0 0-2.47-.082zm5.135 30.133c-1.324-.01-3.125.28-5.475.854-9.398 2.297-10.538 15.336-11.94 24.58 5.744-4.33 14.544-9.105 18.26-16.855 2.788-5.814 3.125-8.546-.845-8.58zm-22.887 73.38c-11.094.18-46.64 9.46-55.977 17.11-2.352 1.925-6.47 11.213-8.688 11.042-3.068-.237-5.27-10.055-5.27-10.055-22.123-12.38-60.006-10.56-59.652-8.71.858 4.478 4.636 49.63 63.166 65.92 9.884 67.545 64.372 95.08 134.497 98.36-19.497 13.367-75.48 18.697-67.775 30.55 12.604 10.522 83.862 4.593 124.504-8.34 14.09-4.484 28.865-8.31 44.047-11.637 43.23 10.56 111.83 23.66 151.36 10.984 13.348-4.28 7.064-20.362 1.054-18.262-14.39 5.03-63.573 1.735-91.79-3.49 34.826-5.05 69.914-8.652 102.325-12.45 9.162-20.386 12.522-54.712 11.545-79.774-1.878-48.145-32-52.028-101.092-44.247-104.013 11.715-145.852 43.226-218.777 61.837-11.118 2.838-47.684-4.157-63.373-29.783 36.728-17.253 50.916-61.758 43.005-68.545-.44-.378-1.524-.536-3.11-.51zm220.81 141.173c-1.616 4.194-4.184 8.546-11.72 9.526-7.538.978-11.46-3.26-13.696-8.824 8.47 1.463 16.944 1.146 25.416-.703z" fill="#0E5F8A" opacity=".22"/>
+  <path transform="translate(150 300) scale(1.1 1.1)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.55"/><path transform="translate(215 330) scale(0.9 0.9)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.5"/><path transform="translate(190 270) scale(0.8 0.8)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.45"/><path transform="translate(260 300) scale(0.7 0.7)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.45"/>
+  <path transform="translate(1080 430) scale(-1 1)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.5"/><path transform="translate(1020 460) scale(-0.8 0.8)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.45"/><path transform="translate(1110 470) scale(-0.7 0.7)" d="M0 0 C12 -11 32 -11 44 0 C32 11 12 11 0 0 Z M44 0 L60 -10 L60 10 Z" fill="#0E5F8A" opacity="0.4"/>
+  <g fill="#FFFFFF" stroke="#FFFFFF" fill-opacity=".35" stroke-opacity=".9" stroke-width="2">
+    <circle cx="330" cy="470" r="9"/><circle cx="345" cy="430" r="6"/><circle cx="337" cy="395" r="4"/>
+    <circle cx="940" cy="380" r="8"/><circle cx="952" cy="345" r="5"/><circle cx="660" cy="520" r="7"/><circle cx="668" cy="488" r="4"/>
+  </g>
+  <path d="M0 615 C170 575 330 645 520 612 S880 572 1060 618 S1220 598 1280 590 V720 H0 Z" fill="url(#sd)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M80 712 C58 650 112 612 86 552 S104 470 84 420" stroke="#2E9E5B" stroke-width="14"/>
+    <path d="M120 712 C140 660 98 620 124 570 S110 510 130 470" stroke="#3DB36C" stroke-width="11"/>
+    <path d="M1170 712 C1150 650 1200 610 1176 548 S1192 470 1172 430" stroke="#2E9E5B" stroke-width="14"/>
+    <path d="M1210 712 C1228 664 1192 622 1214 580" stroke="#3DB36C" stroke-width="10"/>
+    <path d="M300 700 V632 M300 656 L268 614 M300 642 L334 600 M282 632 L262 596" stroke="#FF8A70" stroke-width="12"/>
+    <path d="M990 704 V640 M990 662 L958 626 M990 648 L1024 612" stroke="#FF9E80" stroke-width="12"/>
+  </g>
+  <ellipse cx="420" cy="676" rx="56" ry="22" fill="#8FA9B6"/><ellipse cx="870" cy="684" rx="44" ry="17" fill="#9DB4BF"/>
+  <path d="M600 680 l10 -22 l10 22 l22 -8 l-14 18 l14 18 l-22 -8 l-10 22 l-10 -22 l-22 8 l14 -18 l-14 -18 Z" fill="#FF8A70"/>
+</svg></div>
+    <div class="running-head"><span data-en="Goraebap Product Profile" data-ja="Goraebap 製品紹介書" data-zh="Goraebap 产品介绍" data-vi="Giới thiệu sản phẩm Goraebap">고래밥 제품 소개서</span><span data-en="4. Summary" data-ja="4. まとめ" data-zh="4. 总结" data-vi="4. Tổng kết">4. 정리</span></div>
+    <div class="eyebrow" data-en="4. Summary and checks" data-ja="4. まとめと確認事項" data-zh="4. 总结与核对事项" data-vi="4. Tổng kết và kiểm tra">4. 정리 및 확인 사항</div>
+    <h1 data-en="Goraebap: the sea in a snack" data-ja="海を詰め込んだお菓子、Goraebap" data-zh="装满大海的零食：Goraebap" data-vi="Goraebap: cả đại dương trong một món bánh">바다를 담은 과자, 고래밥</h1>
+    <section class="block">
+      <h2 data-en="4.1 Key points" data-ja="4.1 要点" data-zh="4.1 核心摘要" data-vi="4.1 Ý chính">4.1 핵심 요약</h2>
+      <ol class="summary">
+        <li><div data-en="<b>A 40+ year long-seller</b> — Orion's signature snack, loved across generations since its 1984 launch." data-ja="<b>40年以上のロングセラー</b> — 1984年の発売以来、世代を超えて愛されるオリオンの定番スナックです。" data-zh="<b>四十多年的长销品</b>——自1984年上市以来，跨越几代人的好丽友经典零食。" data-vi="<b>Bán chạy hơn 40 năm</b> — Món snack tiêu biểu của Orion, được yêu thích qua nhiều thế hệ từ năm 1984."><b>40년 넘은 롱셀러</b> — 1984년 출시 이후 세대를 이어 사랑받는 오리온의 대표 스낵입니다.</div></li>
+        <li><div data-en="<b>Many sea-animal shapes</b> — Each bag mixes many shapes, so looking and choosing is part of the fun." data-ja="<b>いろいろな海の動物の形</b> — ひと袋にさまざまな形が入っていて、見て選ぶ楽しさがあります。" data-zh="<b>多种海洋动物造型</b>——一袋里有各种造型，边看边挑很有乐趣。" data-vi="<b>Nhiều hình con vật biển</b> — Mỗi túi có nhiều hình, vừa ngắm vừa chọn rất vui."><b>다양한 바다 동물 모양</b> — 한 봉지에 여러 모양이 섞여 있어 보고 고르는 재미가 있습니다.</div></li>
+        <li><div data-en="<b>Fun to eat + fun to play</b> — Box games and shape guessing bring kids and families together." data-ja="<b>食べる楽しさ＋遊ぶ楽しさ</b> — 箱の遊びや形当てで、子どもと家族が一緒に楽しめます。" data-zh="<b>好吃 + 好玩</b>——包装盒游戏和猜造型，让孩子和家人一起享受乐趣。" data-vi="<b>Vui ăn + vui chơi</b> — Trò chơi trên hộp và đoán hình giúp trẻ em và gia đình cùng vui."><b>먹는 재미 + 노는 재미</b> — 상자 놀이와 모양 맞히기로 어린이와 가족이 함께 즐깁니다.</div></li>
+      </ol>
+    </section>
+    <section class="block">
+      <h2 data-en="4.2 To verify before distribution" data-ja="4.2 配布前の確認事項" data-zh="4.2 发布前需确认的内容" data-vi="4.2 Cần kiểm tra trước khi phát hành">4.2 배포 전 확인할 내용</h2>
+      <p data-en="This is a test document for the skill; verify the items below with official sources before distribution." data-ja="この文書はスキルのテスト用です。以下の内容は配布前に公式資料で確認してください。" data-zh="本文件为技能测试样例，以下内容需在发布前通过官方资料确认。" data-vi="Đây là tài liệu thử kỹ năng; hãy kiểm tra các mục dưới đây bằng tài liệu chính thức trước khi phát hành.">이 문서는 스킬 시험용으로, 아래 내용은 배포 전에 공식 자료로 확인해야 합니다.</p>
+      <table class="check">
+        <thead><tr><th data-en="Item" data-ja="項目" data-zh="项目" data-vi="Mục">항목</th><th data-en="In this document" data-ja="この文書の内容" data-zh="本文件内容" data-vi="Nội dung trong tài liệu">이 문서의 내용</th><th data-en="Where to check" data-ja="確認先" data-zh="核对来源" data-vi="Nơi kiểm tra">확인할 곳</th></tr></thead>
+        <tbody>
+          <tr><td data-en="Timeline" data-ja="沿革の時期" data-zh="发展时间" data-vi="Mốc thời gian">연혁 시기</td><td data-en="Only 1984 is dated; “New flavors” and “Going global” have no dates" data-ja="1984年の発売以外、「味の広がり」「海外進出」は時期を記載していない" data-zh="除1984年上市外，“口味拓展”“进军海外”未写时间" data-vi="Chỉ ghi năm 1984; “Thêm hương vị” và “Vươn ra thế giới” chưa có năm">1984년 출시 외 ‘맛 확장’, ‘해외 진출’은 시기를 적지 않음</td><td data-en="Orion's official website and press releases" data-ja="オリオン公式サイト・プレスリリース" data-zh="好丽友官方网站、新闻稿" data-vi="Trang web chính thức và thông cáo báo chí của Orion">오리온 공식 누리집·보도자료</td></tr>
+          <tr><td data-en="Flavors on sale" data-ja="販売中の味" data-zh="在售口味" data-vi="Vị đang bán">판매 중인 맛</td><td data-en="Roasted Seasoning, Spicy" data-ja="ロースト味、ピリ辛味" data-zh="炒香调料味、香辣味" data-vi="Vị gia vị rang, vị cay">볶음양념맛, 매콤한맛</td><td data-en="Current product packaging" data-ja="現在販売中の製品パッケージ" data-zh="当前在售产品包装" data-vi="Bao bì sản phẩm hiện tại">현재 판매 제품 포장</td></tr>
+          <tr><td data-en="Shapes" data-ja="形の種類" data-zh="造型种类" data-vi="Các hình">모양 구성</td><td data-en="8 examples such as whale and octopus" data-ja="クジラ・タコなど8種類の例" data-zh="鲸鱼、章鱼等8种示例" data-vi="8 ví dụ như cá voi, bạch tuộc">고래·문어 등 8가지 예시</td><td data-en="The actual product" data-ja="実際の製品の中身" data-zh="实际产品" data-vi="Sản phẩm thực tế">실제 제품 내용물</td></tr>
+          <tr><td data-en="Name abroad" data-ja="海外での名称" data-zh="海外名称" data-vi="Tên ở nước ngoài">해외 판매명</td><td data-en="China: 好多鱼 (Haoduoyu)" data-ja="中国：好多鱼（ハオドゥオユー）" data-zh="中国：好多鱼" data-vi="Trung Quốc: 好多鱼 (Haoduoyu)">중국 好多鱼(하오둬위)</td><td data-en="Orion's overseas subsidiary materials" data-ja="オリオン海外法人の資料" data-zh="好丽友海外法人资料" data-vi="Tài liệu của chi nhánh Orion ở nước ngoài">오리온 해외 법인 자료</td></tr>
+          <tr><td data-en="Box games" data-ja="箱の遊び要素" data-zh="包装盒游戏" data-vi="Trò chơi trên hộp">상자 놀이 요소</td><td data-en="Mazes, quizzes, etc." data-ja="迷路・クイズなど" data-zh="迷宫、问答等" data-vi="Mê cung, câu đố…">미로 찾기·퀴즈 등</td><td data-en="Current product packaging" data-ja="現在販売中の製品パッケージ" data-zh="当前在售产品包装" data-vi="Bao bì sản phẩm hiện tại">현재 판매 제품 포장</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+
+</main>
+<script>
+/* 언어 엔진 — 수정하지 말 것. window.setLang('en') 으로도 바꿀 수 있다 (검사기가 쓴다) */
+(function () {
+  var root = document.documentElement, BASE = 'ko';
+  var LANGS = (root.getAttribute('data-langs') || BASE).trim().split(/\s+/);
+  var NAMES = { ko: '한국어', en: 'English', ja: '日本語', zh: '简体中文', vi: 'Tiếng Việt' };
+  var others = LANGS.filter(function (l) { return l !== BASE; });
+  var items = [], sel = null;
+  if (others.length) document.querySelectorAll('*').forEach(function (el) {
+    if (others.some(function (l) { return el.hasAttribute('data-' + l) || el.hasAttribute('data-label-' + l); }))
+      items.push({ el: el, html: el.innerHTML, label: el.getAttribute('aria-label') });
+  });
+  /* 한 줄로 크게 쓰는 글자(.stat .num, .kpi .num, data-fit)는 상자보다 길면 최대 60%까지 줄여 맞춘다 */
+  function fitText() {
+    document.querySelectorAll('[data-fit], .stat .num, .kpi .num').forEach(function (el) {
+      el.style.fontSize = '';
+      /* 가운데 정렬 카드 안에서는 요소 폭이 글자 폭과 같아지므로, 부모 상자의 안쪽 폭과 비교한다 */
+      var pa = el.parentElement, ps = getComputedStyle(pa);
+      var w = Math.min(el.clientWidth, pa.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)), sw = el.scrollWidth;
+      if (w && sw > w + 1) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * Math.max(0.6, w / sw) + 'px';
+    });
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0) l = BASE;
+    root.lang = l;
+    items.forEach(function (it) {
+      var v = l === BASE ? null : it.el.getAttribute('data-' + l), html = v === null ? it.html : v;
+      if (it.el.innerHTML !== html) it.el.innerHTML = html;
+      if (it.label !== null) {
+        var lb = l === BASE ? null : it.el.getAttribute('data-label-' + l);
+        it.el.setAttribute('aria-label', lb === null ? it.label : lb);
+      }
+    });
+    if (sel) sel.value = l;
+    fitText();
+    dispatchEvent(new CustomEvent('langchange', { detail: l }));
+  }
+  window.setLang = setLang;
+  if (others.length) {
+    var bar = document.querySelector('.toolbar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'toolbar'; document.body.appendChild(bar); }
+    sel = document.createElement('select'); sel.className = 'lang-select'; sel.setAttribute('aria-label', 'Language · 언어');
+    LANGS.forEach(function (l) { var o = document.createElement('option'); o.value = l; o.lang = l; o.textContent = NAMES[l] || l; sel.appendChild(o); });
+    sel.addEventListener('change', function () {
+      setLang(sel.value);
+      try { history.replaceState(null, '', sel.value === BASE ? location.pathname + location.search : '#lang=' + sel.value); } catch (e) {}
+    });
+    bar.insertBefore(sel, bar.firstChild);
+  }
+  var m = /[#&?]lang=([a-z]{2})/.exec(location.hash + location.search);
+  setLang(m ? m[1] : BASE);
+  if (document.fonts) document.fonts.ready.then(fitText);
+})();
+</script>
+<script>
+/* 표시 엔진 — 수정하지 말 것 */
+(function () {
+  var deck = document.querySelector('.deck');
+  document.querySelectorAll('.deck > .page').forEach(function (p) {
+    var f = document.createElement('div'); f.className = 'page-frame'; p.before(f); f.appendChild(p);
+  });
+  function fit() {
+    var p = document.querySelector('.page'); if (!p) return;
+    deck.style.setProperty('--scale', Math.min(1, (document.documentElement.clientWidth - (document.documentElement.clientWidth < 600 ? 8 : 32)) / p.offsetWidth));
+  }
+  addEventListener('resize', fit); addEventListener('langchange', fit); fit();
+})();
+</script>
+</body>
+</html>
