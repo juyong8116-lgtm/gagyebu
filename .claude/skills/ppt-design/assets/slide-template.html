@@ -75,7 +75,7 @@ body.present .present-btn:hover { opacity: .9; }
   --c-bg: #FFFFFF;        /* 본문 페이지 배경 */
   --c-surface: #F2F5F9;   /* 카드·박스 배경 */
   --c-text: #16202C;      /* 본문 글자 */
-  --c-muted: #5A6675;     /* 보조 글자 */
+  --c-muted: #3E4A59;     /* 보조 글자 (흰 배경 대비 7:1 이상) */
   --c-line: #D5DCE4;      /* 구분선·테두리 */
   --c-primary: #12355B;   /* 주 색 (어두운 페이지 배경, 제목) */
   --c-accent: #C2410C;    /* 강조 색 (숫자, 핵심 단어) — 한 페이지에 한두 곳만 */
@@ -91,23 +91,23 @@ body.present .present-btn:hover { opacity: .9; }
         padding: var(--pad-top) var(--pad-x) var(--pad-bottom); display: flex; flex-direction: column;
         word-break: keep-all; overflow-wrap: break-word; }
 .page.dark { background: var(--c-primary); color: #FFFFFF; }
-.page.dark .muted, .page.dark .lead, .page.dark .caption { color: rgba(255,255,255,.72); }
+.page.dark .muted, .page.dark .lead, .page.dark .caption { color: rgba(255,255,255,.85); }
 .page.dark .eyebrow, .page.dark .accent, .page.dark .stat .num { color: var(--c-accent-on-dark); }
-.page.dark:not(.no-number)::after { color: rgba(255,255,255,.6); }
+.page.dark:not(.no-number)::after { color: rgba(255,255,255,.75); }
 .page:not(.no-number)::after { content: counter(pg); position: absolute; right: 40px; bottom: 24px;
-                               font-size: 16px; color: var(--c-muted); }
+                               font-size: 18px; color: var(--c-muted); }
 .page.center { justify-content: center; }
 
-.eyebrow { font-size: 18px; font-weight: 700; color: var(--c-accent); letter-spacing: .02em; margin-bottom: 12px; }
-.cover-title { font-size: 72px; font-weight: 800; line-height: 1.15; }
-h2 { font-size: 40px; font-weight: 800; line-height: 1.25; color: var(--c-primary); }
+.eyebrow { font-size: 20px; font-weight: 700; color: var(--c-accent); letter-spacing: .02em; margin-bottom: 12px; }
+.cover-title { font-size: 80px; font-weight: 800; line-height: 1.15; }
+h2 { font-size: 44px; font-weight: 800; line-height: 1.25; color: var(--c-primary); }
 .page.dark h2 { color: #FFFFFF; }
-h3 { font-size: 26px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
-.lead { font-size: 26px; line-height: 1.5; color: var(--c-muted); margin-top: 16px; }
-p, li { font-size: 22px; line-height: 1.55; }
+h3 { font-size: 30px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+.lead { font-size: 28px; line-height: 1.5; color: var(--c-muted); margin-top: 16px; }
+p, li { font-size: 26px; line-height: 1.5; }
 ul { padding-left: 1.2em; } li + li { margin-top: 10px; }
 .muted { color: var(--c-muted); }
-.caption { font-size: 16px; color: var(--c-muted); }
+.caption { font-size: 18px; color: var(--c-muted); }
 .accent { color: var(--c-accent); }
 
 .content { flex: 1; min-height: 0; margin-top: var(--gap); display: flex; flex-direction: column; gap: var(--gap); }
@@ -115,14 +115,14 @@ ul { padding-left: 1.2em; } li + li { margin-top: 10px; }
 .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
 .cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .card { background: var(--c-surface); border-radius: 16px; padding: 28px 32px; }
-.stat .num { font-size: 72px; font-weight: 800; line-height: 1.05; color: var(--c-accent); }
-.stat .label { font-size: 22px; font-weight: 700; margin-top: 8px; }
-.badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 700;
+.stat .num { font-size: 88px; font-weight: 800; line-height: 1.05; color: var(--c-accent); }
+.stat .label { font-size: 26px; font-weight: 700; margin-top: 8px; }
+.badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 700;
          background: var(--c-accent); color: #FFFFFF; }
 .icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
         background: var(--c-primary); color: #FFFFFF; margin-bottom: 16px; }
 .icon svg { width: 34px; height: 34px; }
-table { width: 100%; border-collapse: collapse; font-size: 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 22px; }
 th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--c-line); }
 th { font-weight: 700; color: var(--c-muted); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }

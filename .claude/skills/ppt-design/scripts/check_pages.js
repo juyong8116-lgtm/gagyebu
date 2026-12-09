@@ -8,8 +8,8 @@
  *   1. 모든 .page 의 크기가 같고 규격(16:9 1280×720 / A4 210×297mm)에 맞는가
  *   2. 페이지 밖으로 나간 요소가 없는가 (.bleed 안의 장식은 제외)
  *   3. 상자 안에서 잘린 글자가 없는가
- *   4. 최소 글자 크기(PPT 16px, 보고서 8pt) 아래의 글자가 없는가
- *      글자와 배경의 명도 대비가 충분한가 (본문 4.5:1, 큰 글자 3:1)
+ *   4. 최소 글자 크기: 모든 글자 PPT 18px·보고서 9pt, 본문(p·li) PPT 24px·보고서 11pt
+ *      글자와 배경의 명도 대비 (시인성 기준 WCAG AAA: 보통 7:1, 큰 글자 4.5:1)
  *   5. 휴대폰 너비(390px)에서 가로 스크롤이 생기지 않는가
  *   6. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
  *   7. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
@@ -54,7 +54,9 @@ const pdfPath = opt("--pdf");
       const w = p.offsetWidth, h = p.offsetHeight;
       out.pages.push([w, h]);
       const isSlide = w > h;
-      const minPx = isSlide ? 16 : 8 * 96 / 72; // PPT 16px, 보고서 8pt
+      const pt = 96 / 72;
+      const minPx = isSlide ? 18 : 9 * pt;       // 모든 글자: PPT 18px, 보고서 9pt
+      const minBody = isSlide ? 24 : 11 * pt;    // 본문(p, li): PPT 24px, 보고서 11pt
       const pr = p.getBoundingClientRect();
       const tol = 1;
       const reported = new Set();
@@ -85,9 +87,14 @@ const pdfPath = opt("--pdf");
           let fs = parseFloat(cs.fontSize);
           if (inSvg && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) fs *= Math.hypot(m.a, m.b); }
           if (fs < minPx - 0.1) out.issues.push(`p${n}: 글자가 최소 크기보다 작음 <${label}> ${fs.toFixed(1)}px (최소 ${minPx.toFixed(1)}px) "${text}"`);
-          const fg = rgba(cs.color), cr = contrast(fg, bgOf(el)) ;
-          const need = fs >= 24 || (fs >= 18.6 && parseInt(cs.fontWeight) >= 700) ? 3 : 4.5;
-          if (!inSvg && fg[3] * parseFloat(cs.opacity) > 0.3 && cr < need)
+          else if (["p", "li"].includes(el.tagName.toLowerCase()) && !el.closest(".caption, table, figcaption") && fs < minBody - 0.1)
+            out.issues.push(`p${n}: 본문 글자가 작음 <${label}> ${fs.toFixed(1)}px (본문 최소 ${minBody.toFixed(1)}px, 짧은 설명은 .caption) "${text}"`);
+          const bg = bgOf(el), c0 = rgba(cs.color), a = c0[3];
+          const fg = [0, 1, 2].map((k) => a * c0[k] + (1 - a) * bg[k]).concat([1]); // 반투명 글자는 배경과 섞어 계산
+          const cr = contrast(fg, bg);
+          // 시인성 기준(WCAG AAA): 보통 글자 7:1, 큰 글자(24px 이상, 또는 18.66px 이상 굵게) 4.5:1
+          const need = fs >= 24 || (fs >= 18.6 && parseInt(cs.fontWeight) >= 700) ? 4.5 : 7;
+          if (!inSvg && a * parseFloat(cs.opacity) > 0.3 && cr < need)
             out.issues.push(`p${n}: 글자와 배경의 대비가 낮음 <${label}> ${cr.toFixed(1)}:1 (최소 ${need}:1) "${text}"`);
         }
         if (cs.overflow !== "visible" && el !== p && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && (el.textContent || "").trim()) {
