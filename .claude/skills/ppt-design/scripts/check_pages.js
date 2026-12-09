@@ -11,7 +11,9 @@
  *   4. 최소 글자 크기(PPT 16px, 보고서 8pt) 아래의 글자가 없는가
  *      글자와 배경의 명도 대비가 충분한가 (본문 4.5:1, 큰 글자 3:1)
  *   5. 휴대폰 너비(390px)에서 가로 스크롤이 생기지 않는가
- *   6. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
+ *   6. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
+ *   7. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
+ * 검사와 스크린샷은 '움직임 줄이기' 상태, 곧 등장 효과가 끝난 최종 모습으로 한다.
  * --out 을 주면 페이지마다 page-01.png … 스크린샷을 저장한다.
  * 문제가 있으면 목록을 출력하고 종료 코드 1로 끝난다.
  */
@@ -34,7 +36,8 @@ const pdfPath = opt("--pdf");
   const issues = [];
 
   // ---- 데스크톱 너비에서 배율 1로 검사 ----
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  // 움직임 줄이기 설정으로 열어 등장 효과가 끝난 최종 모습을 검사한다
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await page.goto(url);
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.evaluate(() => document.querySelector(".deck").style.setProperty("--scale", "1"));
@@ -72,18 +75,48 @@ const pdfPath = opt("--pdf");
           if (examples.length < 3) examples.push(`<${label}> "${text}"`);
         }
         const ownText = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        const inSvg = el instanceof SVGElement;
+        if (inSvg && el.tagName.toLowerCase() !== "svg" && el.ownerSVGElement && getComputedStyle(el.ownerSVGElement).overflow !== "visible") {
+          const sr = el.ownerSVGElement.getBoundingClientRect();
+          if (er.left < sr.left - tol || er.top < sr.top - tol || er.right > sr.right + tol || er.bottom > sr.bottom + tol)
+            out.issues.push(`p${n}: SVG 그림 영역 밖으로 나가 잘림 <${label}> "${text}" — 좌표나 text-anchor 를 고칠 것`);
+        }
         if (ownText) {
-          const fs = parseFloat(cs.fontSize);
+          let fs = parseFloat(cs.fontSize);
+          if (inSvg && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) fs *= Math.hypot(m.a, m.b); }
           if (fs < minPx - 0.1) out.issues.push(`p${n}: 글자가 최소 크기보다 작음 <${label}> ${fs.toFixed(1)}px (최소 ${minPx.toFixed(1)}px) "${text}"`);
           const fg = rgba(cs.color), cr = contrast(fg, bgOf(el)) ;
           const need = fs >= 24 || (fs >= 18.6 && parseInt(cs.fontWeight) >= 700) ? 3 : 4.5;
-          if (fg[3] * parseFloat(cs.opacity) > 0.3 && cr < need)
+          if (!inSvg && fg[3] * parseFloat(cs.opacity) > 0.3 && cr < need)
             out.issues.push(`p${n}: 글자와 배경의 대비가 낮음 <${label}> ${cr.toFixed(1)}:1 (최소 ${need}:1) "${text}"`);
         }
         if (cs.overflow !== "visible" && el !== p && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && (el.textContent || "").trim()) {
           out.issues.push(`p${n}: 상자 안에서 내용이 잘림 <${label}> "${text}"`);
         }
       }
+      // ---- 등장 효과 규칙 ----
+      const anims = [...p.querySelectorAll("[data-anim]")];
+      const known = ["fade", "fade-up", "pop", "grow-x", "grow-y", "draw", "ring"];
+      const sec = (v) => { v = (v || "").trim(); if (!v) return null; return v.endsWith("ms") ? parseFloat(v) / 1000 : parseFloat(v); };
+      if (!isSlide && (anims.length || p.querySelector("[data-count]"))) out.issues.push(`p${n}: 보고서에는 등장 효과를 넣지 않음 (data-anim/data-count 제거)`);
+      let longest = 0;
+      anims.forEach((el) => {
+        const kind = el.getAttribute("data-anim"), tag = el.tagName.toLowerCase();
+        if (!known.includes(kind)) out.issues.push(`p${n}: 알 수 없는 효과 data-anim="${kind}" <${tag}>`);
+        if (kind === "draw" && el.getAttribute("pathLength") !== "1") out.issues.push(`p${n}: draw 효과에는 pathLength="1" 이 필요함 <${tag}>`);
+        if (kind === "ring" && el.getAttribute("pathLength") !== "100") out.issues.push(`p${n}: ring 효과에는 pathLength="100" 이 필요함 <${tag}>`);
+        if (el instanceof SVGElement && el.hasAttribute("transform") && ["fade-up", "pop", "grow-x", "grow-y"].includes(kind))
+          out.issues.push(`p${n}: <${tag} data-anim="${kind}"> 에 transform 속성이 있어 효과와 충돌함. 위치 이동은 바깥 <g> 로 옮길 것`);
+        const st = getComputedStyle(el);
+        const d = sec(st.getPropertyValue("--d")) || 0;
+        const dur = sec(st.getPropertyValue("--dur")) ?? (kind === "draw" || kind === "ring" ? 0.9 : 0.7);
+        longest = Math.max(longest, d + dur);
+      });
+      p.querySelectorAll("[data-count]").forEach((el) => {
+        longest = Math.max(longest, parseFloat(el.dataset.delay || 0) + parseFloat(el.dataset.dur || 1));
+      });
+      if (longest > 2.0) out.issues.push(`p${n}: 등장 효과가 끝나기까지 ${longest.toFixed(1)}초 — 2초 이내로 줄일 것`);
+
       if (reported.size) {
         const how = Object.entries(maxOver).map(([k, v]) => `${k}로 ${v}px`).join(", ");
         out.issues.push(`p${n}: 내용이 페이지 밖으로 넘침 — ${how}, 요소 ${reported.size}개 (예: ${examples.join(", ")}). 페이지를 나눌 것`);
@@ -112,7 +145,7 @@ const pdfPath = opt("--pdf");
   }
 
   // ---- 휴대폰 너비 ----
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await mobile.goto(url);
   const sw = await mobile.evaluate(() => document.documentElement.scrollWidth);
   if (sw > 391) issues.push(`휴대폰 너비(390px)에서 가로 스크롤 발생 (문서 너비 ${sw}px)`);

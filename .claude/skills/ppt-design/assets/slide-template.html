@@ -27,6 +27,8 @@ body.present { background: #000; overflow: hidden; }
 body.present .deck { height: 100vh; padding: 0; gap: 0; justify-content: center; }
 body.present .page-frame:not(.current) { display: none; }
 body.present .page { box-shadow: none; }
+body.present .present-btn { opacity: .25; }
+body.present .present-btn:hover { opacity: .9; }
 @media print {
   html, body { background: none; }
   .present-btn { display: none; }
@@ -34,6 +36,36 @@ body.present .page { box-shadow: none; }
   .page-frame { display: block !important; width: auto; height: auto; }
   .page { transform: none; box-shadow: none; break-after: page; }
   .page-frame:last-child .page { break-after: auto; }
+}
+
+/* =====================================================================
+   1-2. 등장 효과 엔진 — 수정하지 말 것
+   요소에 data-anim="효과이름" 을 붙이면 페이지가 보일 때 한 번 재생된다.
+     fade · fade-up · pop · grow-x · grow-y · draw · ring  (+ 숫자: data-count)
+   조절: style="--d: .2s" (지연), style="--dur: 1s" (길이), ring 은 style="--v: 72" (0–100)
+   draw·ring 은 SVG 요소에 pathLength="1"(draw) / pathLength="100"(ring) 이 필요하다.
+   인쇄·PDF와 '움직임 줄이기' 설정에서는 효과 없이 최종 모습으로 보인다.
+   ===================================================================== */
+[data-anim] { transform-box: fill-box; }
+[data-anim="pop"] { transform-origin: center; }
+[data-anim="grow-x"] { transform-origin: left center; }
+[data-anim="grow-y"] { transform-origin: center bottom; }
+[data-anim="draw"] { stroke-dasharray: 1 1; }
+[data-anim="ring"] { stroke-dasharray: var(--v, 0) 100; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.anim [data-anim] {
+    transition: opacity var(--dur, .7s) cubic-bezier(.2,.7,.2,1) var(--d, 0s),
+                transform var(--dur, .7s) cubic-bezier(.2,.7,.2,1) var(--d, 0s),
+                stroke-dashoffset var(--dur, .9s) cubic-bezier(.4,0,.2,1) var(--d, 0s);
+  }
+  html.anim .page:not(.in-view) [data-anim] { transition: none; }
+  html.anim .page:not(.in-view) [data-anim="fade"] { opacity: 0; }
+  html.anim .page:not(.in-view) [data-anim="fade-up"] { opacity: 0; transform: translateY(24px); }
+  html.anim .page:not(.in-view) [data-anim="pop"] { opacity: 0; transform: scale(.5); }
+  html.anim .page:not(.in-view) [data-anim="grow-x"] { transform: scaleX(0); }
+  html.anim .page:not(.in-view) [data-anim="grow-y"] { transform: scaleY(0); }
+  html.anim .page:not(.in-view) [data-anim="draw"] { stroke-dashoffset: 1; }
+  html.anim .page:not(.in-view) [data-anim="ring"] { stroke-dashoffset: var(--v, 0); }
 }
 
 /* =====================================================================
@@ -46,7 +78,7 @@ body.present .page { box-shadow: none; }
   --c-muted: #5A6675;     /* 보조 글자 */
   --c-line: #D5DCE4;      /* 구분선·테두리 */
   --c-primary: #12355B;   /* 주 색 (어두운 페이지 배경, 제목) */
-  --c-accent: #E8590C;    /* 강조 색 (숫자, 핵심 단어) — 한 페이지에 한두 곳만 */
+  --c-accent: #C2410C;    /* 강조 색 (숫자, 핵심 단어) — 한 페이지에 한두 곳만 */
   --c-accent-on-dark: #FFA94D; /* 어두운 페이지 위의 강조 색 (대비 확보용) */
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --pad-x: 80px; --pad-top: 64px; --pad-bottom: 64px; --gap: 32px;
@@ -151,7 +183,41 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     var f = document.createElement('div'); f.className = 'page-frame'; p.before(f); f.appendChild(p);
   });
   var frames = Array.prototype.slice.call(document.querySelectorAll('.page-frame'));
-  var cur = 0, body = document.body;
+  var cur = 0, body = document.body, root = document.documentElement;
+  var pages = frames.map(function (f) { return f.firstElementChild; });
+  var motion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches);
+  if (motion) root.classList.add('anim');
+  var printing = false;
+  function countUp(page) {
+    page.querySelectorAll('[data-count]').forEach(function (el) {
+      if (el.dataset.final === undefined) el.dataset.final = el.textContent;
+      var raw = el.dataset.count, end = parseFloat(raw), dec = (raw.split('.')[1] || '').length;
+      var pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+      var delay = parseFloat(el.dataset.delay || 0) * 1000, dur = parseFloat(el.dataset.dur || 1) * 1000, t0 = null;
+      function step(t) {
+        if (printing) { el.textContent = el.dataset.final; return; }
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, Math.max(0, (t - t0 - delay) / dur)), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = pre + (end * e).toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+        if (k < 1) requestAnimationFrame(step); else el.textContent = el.dataset.final;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function play(page) {
+    if (!motion || !page) return;
+    page.classList.remove('in-view'); void page.offsetWidth; page.classList.add('in-view'); countUp(page);
+  }
+  addEventListener('beforeprint', function () { printing = true; document.querySelectorAll('[data-final]').forEach(function (el) { el.textContent = el.dataset.final; }); });
+  addEventListener('afterprint', function () { printing = false; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !body.classList.contains('present')) { io.unobserve(e.target); play(e.target); }
+      });
+    }, { threshold: 0.4 });
+    pages.forEach(function (p) { io.observe(p); });
+  } else pages.forEach(play);
   function fit() {
     var p = document.querySelector('.page'); if (!p) return;
     var w = p.offsetWidth, h = p.offsetHeight;
@@ -163,6 +229,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   function show(i) {
     cur = Math.max(0, Math.min(frames.length - 1, i));
     frames.forEach(function (f, k) { f.classList.toggle('current', k === cur); });
+    if (body.classList.contains('present')) play(pages[cur]);
   }
   function toggle() { body.classList.toggle('present'); show(cur); fit(); }
   addEventListener('resize', fit);
@@ -175,6 +242,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   });
   deck.addEventListener('click', function (e) {
     if (body.classList.contains('present')) show(cur + (e.clientX > innerWidth / 2 ? 1 : -1));
+    else play(e.target.closest('.page')); /* 스크롤 보기에서 페이지를 클릭하면 효과 다시 재생 */
   });
   document.querySelector('.present-btn').addEventListener('click', toggle);
   fit(); show(0);
