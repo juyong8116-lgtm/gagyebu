@@ -11,9 +11,10 @@
  *   4. 최소 글자 크기: 모든 글자 PPT 18px·보고서 9pt, 본문(p·li) PPT 24px·보고서 11pt
  *      글자와 배경의 명도 대비 (시인성 기준 WCAG AAA: 보통 7:1, 큰 글자 4.5:1)
  *   5. 휴대폰 너비(390px)에서 가로 스크롤이 생기지 않는가
- *   6. 겹침: 글자끼리 겹치거나 SVG 선(line)이 글자를 가로지르지 않는가
- *   7. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
- *   8. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
+ *   6. 배경 그림(.page-bg)이 있는 페이지는 글자 뒤 실제 화면 색을 찍어 대비를 다시 잰다
+ *   7. 겹침: 글자끼리 겹치거나 SVG 선(line)이 글자를 가로지르지 않는가
+ *   8. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
+ *   9. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
  * 검사와 스크린샷은 '움직임 줄이기' 상태, 곧 등장 효과가 끝난 최종 모습으로 한다.
  * --out 을 주면 페이지마다 page-01.png … 스크린샷을 저장한다.
  * 문제가 있으면 목록을 출력하고 종료 코드 1로 끝난다.
@@ -64,7 +65,7 @@ const pdfPath = opt("--pdf");
       const reported = new Set();
       const maxOver = {}; const examples = [];
       for (const el of p.querySelectorAll("*")) {
-        if (el.closest(".bleed")) continue;
+        if (el.closest(".bleed, .page-bg")) continue;
         const cs = getComputedStyle(el);
         if (cs.display === "none" || cs.visibility === "hidden") continue;
         const er = el.getBoundingClientRect();
@@ -106,7 +107,7 @@ const pdfPath = opt("--pdf");
       // ---- 겹침: 글자끼리, 또는 SVG 선이 글자를 가로지름 ----
       const boxes = [];
       for (const el of p.querySelectorAll("*")) {
-        if (el.closest(".bleed")) continue;
+        if (el.closest(".bleed, .page-bg")) continue;
         if (![...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
         const cs = getComputedStyle(el);
         if (cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) continue;
@@ -125,7 +126,7 @@ const pdfPath = opt("--pdf");
         out.issues.push(`p${n}: 글자끼리 겹침 "${short(A.el)}" ↔ "${short(B.el)}"`);
       }
       for (const ln of p.querySelectorAll("svg line")) {
-        if (ln.closest(".bleed") || getComputedStyle(ln).stroke === "none") continue;
+        if (ln.closest(".bleed, .page-bg") || getComputedStyle(ln).stroke === "none") continue;
         const lr = ln.getBoundingClientRect();
         const thin = { left: lr.left - 1, right: lr.right + 1, top: lr.top - 1, bottom: lr.bottom + 1 };
         const svg = ln.ownerSVGElement;
@@ -177,6 +178,56 @@ const pdfPath = opt("--pdf");
     return out;
   });
   issues.push(...r.issues);
+
+  // ---- 배경 그림이 있는 페이지: 글자 뒤 실제 화면 색으로 대비 측정 ----
+  const bgPages = await page.evaluate(() => [...document.querySelectorAll(".page")].map((p, i) => (p.querySelector(".page-bg") ? i : -1)).filter((i) => i >= 0));
+  if (bgPages.length) {
+    await page.evaluate(() => {
+      const st = document.createElement("style"); st.id = "__hide_text"; st.disabled = true;
+      st.textContent = ".page *:not(.page-bg):not(.page-bg *) { color: transparent !important; -webkit-text-fill-color: transparent !important; } .page text:not(.page-bg *) { fill: transparent !important; }";
+      document.head.appendChild(st); st.sheet.disabled = true;
+    });
+  }
+  const pageEls = await page.$$(".page");
+  for (const i of bgPages) {
+    // 글자만 투명하게 해서 배경을 찍는다
+    await page.evaluate(() => { document.getElementById("__hide_text").sheet.disabled = false; });
+    const b64 = (await pageEls[i].screenshot()).toString("base64");
+    await page.evaluate(() => { document.getElementById("__hide_text").sheet.disabled = true; });
+    const found = await page.evaluate(async ({ i, b64 }) => {
+      const p = document.querySelectorAll(".page")[i], pr = p.getBoundingClientRect();
+      const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+      const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+      const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0);
+      const k = img.width / pr.width;
+      const rgba = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number).concat([1]).slice(0, 4) : [0, 0, 0, 0]; };
+      const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const out = [];
+      for (const el of p.querySelectorAll("*")) {
+        if (el.closest(".page-bg") || el.closest(".bleed, .page-bg")) continue;
+        if (![...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
+        const cs = getComputedStyle(el); if (cs.visibility === "hidden") continue;
+        const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+        const svg = el instanceof SVGElement;
+        let fs = parseFloat(cs.fontSize);
+        if (svg && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) fs *= Math.hypot(m.a, m.b); }
+        const need = fs >= 24 || (fs >= 18.6 && parseInt(cs.fontWeight) >= 700) ? 4.5 : 7;
+        const c0 = rgba(svg ? cs.fill : cs.color);
+        let worst = Infinity;
+        for (let gx = 0; gx < 8; gx++) for (let gy = 0; gy < 3; gy++) {
+          const x = Math.round(((r.left - pr.left) + r.width * (gx + 0.5) / 8) * k), y = Math.round(((r.top - pr.top) + r.height * (gy + 0.5) / 3) * k);
+          if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) continue;
+          const d = cx.getImageData(x, y, 1, 1).data, bg = [d[0], d[1], d[2]];
+          const fg = [0, 1, 2].map((j) => c0[3] * c0[j] + (1 - c0[3]) * bg[j]);
+          worst = Math.min(worst, contrast(fg, bg));
+        }
+        if (worst < need) out.push(`p${i + 1}: 배경 그림 위 글자의 대비가 낮음 "${(el.textContent || "").trim().slice(0, 20)}" ${worst.toFixed(1)}:1 (최소 ${need}:1) — 배경 그림을 더 옅게(--bg-opacity) 하거나 글자 뒤에 단색 상자를 깔 것`);
+      }
+      return out;
+    }, { i, b64 });
+    issues.push(...found);
+  }
 
   // ---- 규격 ----
   if (r.pages.length === 0) issues.push("페이지(.page)가 하나도 없음");
