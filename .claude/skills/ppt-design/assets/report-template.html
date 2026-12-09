@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보고서 제목</title>
+<style>
+/* =====================================================================
+   1. 규격·표시 엔진 (A4 세로, 210×297mm) — 수정하지 말 것
+   - 화면: 페이지를 창 너비에 맞춰 비율 그대로 축소해 세로로 나열
+   - 인쇄/PDF: 한 페이지 = A4 한 장, 크기 그대로
+   ===================================================================== */
+:root { --page-w: 210mm; --page-h: 297mm; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #D9DEE5; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.deck { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0 48px; counter-reset: pg; }
+.page-frame { flex: none; width: calc(var(--page-w) * var(--scale, 1)); height: calc(var(--page-h) * var(--scale, 1)); }
+.page { width: var(--page-w); height: var(--page-h); overflow: hidden; position: relative;
+        transform: scale(var(--scale, 1)); transform-origin: top left;
+        box-shadow: 0 4px 20px rgba(0,0,0,.15); counter-increment: pg; }
+@media print {
+  html, body { background: none; }
+  .deck { display: block; padding: 0; }
+  .page-frame { width: auto; height: auto; }
+  .page { transform: none; box-shadow: none; break-after: page; }
+  .page-frame:last-child .page { break-after: auto; }
+}
+
+/* =====================================================================
+   2. 디자인 토큰 — 자료의 주제에 맞게 값만 바꿀 것
+   ===================================================================== */
+:root {
+  --c-bg: #FFFFFF;
+  --c-surface: #F2F5F9;
+  --c-text: #16202C;
+  --c-muted: #5A6675;
+  --c-line: #D5DCE4;
+  --c-primary: #12355B;
+  --c-accent: #E8590C;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --pad-x: 20mm; --pad-top: 22mm; --pad-bottom: 22mm; --gap: 7mm;
+}
+
+/* =====================================================================
+   3. 구성 요소
+   ===================================================================== */
+.page { background: var(--c-bg); color: var(--c-text); font-family: var(--font);
+        padding: var(--pad-top) var(--pad-x) var(--pad-bottom); display: flex; flex-direction: column; gap: var(--gap);
+        font-size: 10.5pt; line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; }
+.page:not(.no-number)::after { content: "- " counter(pg) " -"; position: absolute; left: 0; right: 0; bottom: 10mm;
+                               text-align: center; font-size: 9pt; color: var(--c-muted); }
+.running-head { position: absolute; top: 10mm; left: var(--pad-x); right: var(--pad-x);
+                display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--c-muted); }
+
+.page.cover { background: var(--c-primary); color: #FFFFFF; justify-content: flex-end; padding-bottom: 40mm; }
+.cover .cover-title { color: #FFFFFF; }
+.cover .eyebrow { color: #FFFFFF; opacity: .8; }
+.cover-title { font-size: 30pt; font-weight: 800; line-height: 1.25; }
+.cover .lead { color: rgba(255,255,255,.8); }
+.cover .caption { color: rgba(255,255,255,.7); }
+
+.eyebrow { font-size: 10pt; font-weight: 700; color: var(--c-accent); }
+h1 { font-size: 20pt; font-weight: 800; line-height: 1.3; color: var(--c-primary); }
+h2 { font-size: 14pt; font-weight: 700; line-height: 1.4; color: var(--c-primary); }
+h3 { font-size: 11.5pt; font-weight: 700; line-height: 1.45; }
+.lead { font-size: 12pt; line-height: 1.6; color: var(--c-muted); }
+section.block > * + * { margin-top: 2.5mm; }
+ul, ol { padding-left: 1.3em; } li + li { margin-top: 1mm; }
+.muted { color: var(--c-muted); }
+.caption { font-size: 8.5pt; color: var(--c-muted); line-height: 1.5; }
+.accent { color: var(--c-accent); }
+
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.callout { background: var(--c-surface); border-radius: 3mm; padding: 5mm 6mm; }
+.kpi .num { font-size: 22pt; font-weight: 800; line-height: 1.15; color: var(--c-accent); }
+.kpi .label { font-size: 9.5pt; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.5; }
+th, td { text-align: left; padding: 2mm 2.5mm; border-bottom: 0.3mm solid var(--c-line); }
+thead th { font-weight: 700; color: var(--c-muted); border-bottom: 0.5mm solid var(--c-text); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.figure { display: flex; flex-direction: column; gap: 2mm; }
+.bleed { pointer-events: none; }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 표지 -->
+  <section class="page cover no-number">
+    <div class="eyebrow">문서 분류 · 2026. 12.</div>
+    <h1 class="cover-title">보고서 제목</h1>
+    <p class="lead">한 줄 요약 문장</p>
+    <p class="caption">작성 부서 · 작성자</p>
+  </section>
+
+  <!-- 본문 페이지 -->
+  <section class="page">
+    <div class="running-head"><span>보고서 제목</span><span>1. 요약</span></div>
+    <h1>1. 요약</h1>
+    <div class="cols-3">
+      <div class="callout kpi"><div class="num">42%</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
+      <div class="callout kpi"><div class="num">3.2배</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
+      <div class="callout kpi"><div class="num">1위</div><div class="label">지표 이름</div><div class="caption">기준 또는 출처</div></div>
+    </div>
+    <section class="block">
+      <h2>1.1 배경</h2>
+      <p>본문 문단. 한 문단에 한 가지 생각을 담고, 문단 사이에는 여백을 둔다.</p>
+    </section>
+    <section class="block">
+      <h2>1.2 주요 결과</h2>
+      <table>
+        <thead><tr><th>항목</th><th class="num">값</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>항목 A</td><td class="num">1,234</td><td>설명</td></tr>
+          <tr><td>항목 B</td><td class="num">567</td><td>설명</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">출처: 자료 이름</p>
+    </section>
+  </section>
+
+</main>
+<script>
+/* 표시 엔진 — 수정하지 말 것 */
+(function () {
+  var deck = document.querySelector('.deck');
+  document.querySelectorAll('.deck > .page').forEach(function (p) {
+    var f = document.createElement('div'); f.className = 'page-frame'; p.before(f); f.appendChild(p);
+  });
+  function fit() {
+    var p = document.querySelector('.page'); if (!p) return;
+    deck.style.setProperty('--scale', Math.min(1, (document.documentElement.clientWidth - 32) / p.offsetWidth));
+  }
+  addEventListener('resize', fit); fit();
+})();
+</script>
+</body>
+</html>

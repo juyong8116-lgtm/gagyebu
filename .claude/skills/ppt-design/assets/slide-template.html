@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표 제목</title>
+<style>
+/* =====================================================================
+   1. 규격·표시 엔진 (16:9 가로, 1280×720) — 수정하지 말 것
+   - 화면: 페이지를 창 너비에 맞춰 비율 그대로 축소해 세로로 나열
+   - 발표 모드: P 키 또는 오른쪽 아래 버튼, 한 장씩 화면 가득
+   - 인쇄/PDF: 한 페이지 = 한 장, 크기 그대로
+   ===================================================================== */
+:root { --page-w: 1280px; --page-h: 720px; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #D9DEE5; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.deck { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0 72px; counter-reset: pg; }
+.page-frame { flex: none; width: calc(var(--page-w) * var(--scale, 1)); height: calc(var(--page-h) * var(--scale, 1)); }
+.page { width: var(--page-w); height: var(--page-h); overflow: hidden; position: relative;
+        transform: scale(var(--scale, 1)); transform-origin: top left;
+        box-shadow: 0 4px 20px rgba(0,0,0,.15); counter-increment: pg; }
+.present-btn { position: fixed; right: 16px; bottom: 16px; z-index: 10; border: 0; border-radius: 999px;
+               padding: 10px 18px; font: 600 14px/1 sans-serif; background: #111; color: #fff; cursor: pointer; opacity: .85; }
+body.present { background: #000; overflow: hidden; }
+body.present .deck { height: 100vh; padding: 0; gap: 0; justify-content: center; }
+body.present .page-frame:not(.current) { display: none; }
+body.present .page { box-shadow: none; }
+@media print {
+  html, body { background: none; }
+  .present-btn { display: none; }
+  .deck { display: block; padding: 0; }
+  .page-frame { display: block !important; width: auto; height: auto; }
+  .page { transform: none; box-shadow: none; break-after: page; }
+  .page-frame:last-child .page { break-after: auto; }
+}
+
+/* =====================================================================
+   2. 디자인 토큰 — 자료의 주제에 맞게 값만 바꿀 것
+   ===================================================================== */
+:root {
+  --c-bg: #FFFFFF;        /* 본문 페이지 배경 */
+  --c-surface: #F2F5F9;   /* 카드·박스 배경 */
+  --c-text: #16202C;      /* 본문 글자 */
+  --c-muted: #5A6675;     /* 보조 글자 */
+  --c-line: #D5DCE4;      /* 구분선·테두리 */
+  --c-primary: #12355B;   /* 주 색 (어두운 페이지 배경, 제목) */
+  --c-accent: #E8590C;    /* 강조 색 (숫자, 핵심 단어) — 한 페이지에 한두 곳만 */
+  --c-accent-on-dark: #FFA94D; /* 어두운 페이지 위의 강조 색 (대비 확보용) */
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --pad-x: 80px; --pad-top: 64px; --pad-bottom: 64px; --gap: 32px;
+}
+
+/* =====================================================================
+   3. 구성 요소
+   ===================================================================== */
+.page { background: var(--c-bg); color: var(--c-text); font-family: var(--font);
+        padding: var(--pad-top) var(--pad-x) var(--pad-bottom); display: flex; flex-direction: column;
+        word-break: keep-all; overflow-wrap: break-word; }
+.page.dark { background: var(--c-primary); color: #FFFFFF; }
+.page.dark .muted, .page.dark .lead, .page.dark .caption { color: rgba(255,255,255,.72); }
+.page.dark .eyebrow, .page.dark .accent, .page.dark .stat .num { color: var(--c-accent-on-dark); }
+.page.dark:not(.no-number)::after { color: rgba(255,255,255,.6); }
+.page:not(.no-number)::after { content: counter(pg); position: absolute; right: 40px; bottom: 24px;
+                               font-size: 16px; color: var(--c-muted); }
+.page.center { justify-content: center; }
+
+.eyebrow { font-size: 18px; font-weight: 700; color: var(--c-accent); letter-spacing: .02em; margin-bottom: 12px; }
+.cover-title { font-size: 72px; font-weight: 800; line-height: 1.15; }
+h2 { font-size: 40px; font-weight: 800; line-height: 1.25; color: var(--c-primary); }
+.page.dark h2 { color: #FFFFFF; }
+h3 { font-size: 26px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+.lead { font-size: 26px; line-height: 1.5; color: var(--c-muted); margin-top: 16px; }
+p, li { font-size: 22px; line-height: 1.55; }
+ul { padding-left: 1.2em; } li + li { margin-top: 10px; }
+.muted { color: var(--c-muted); }
+.caption { font-size: 16px; color: var(--c-muted); }
+.accent { color: var(--c-accent); }
+
+.content { flex: 1; min-height: 0; margin-top: var(--gap); display: flex; flex-direction: column; gap: var(--gap); }
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.card { background: var(--c-surface); border-radius: 16px; padding: 28px 32px; }
+.stat .num { font-size: 72px; font-weight: 800; line-height: 1.05; color: var(--c-accent); }
+.stat .label { font-size: 22px; font-weight: 700; margin-top: 8px; }
+.badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 700;
+         background: var(--c-accent); color: #FFFFFF; }
+.icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--c-primary); color: #FFFFFF; margin-bottom: 16px; }
+.icon svg { width: 34px; height: 34px; }
+table { width: 100%; border-collapse: collapse; font-size: 20px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--c-line); }
+th { font-weight: 700; color: var(--c-muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.bleed { pointer-events: none; } /* 일부러 페이지 밖으로 걸치는 장식에만 붙임 (검사에서 제외) */
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 표지: dark + center + no-number -->
+  <section class="page dark center no-number">
+    <div class="eyebrow">부제 또는 분류</div>
+    <h1 class="cover-title">발표 제목</h1>
+    <p class="lead">한 줄 요약 문장</p>
+    <p class="caption" style="margin-top:48px">2026. 12. · 작성자</p>
+  </section>
+
+  <!-- 본문: 제목 + 3단 카드 -->
+  <section class="page">
+    <h2>한 페이지에 메시지 하나를 담은 제목</h2>
+    <div class="content">
+      <div class="cols-3">
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg></div>
+          <h3>항목 제목</h3><p class="muted">짧은 설명 문장</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></div>
+          <h3>항목 제목</h3><p class="muted">짧은 설명 문장</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 18H3z"/></svg></div>
+          <h3>항목 제목</h3><p class="muted">짧은 설명 문장</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 본문: 큰 숫자 강조 -->
+  <section class="page">
+    <h2>숫자로 보는 핵심</h2>
+    <div class="content" style="justify-content:center">
+      <div class="cols-3">
+        <div class="stat"><div class="num">42%</div><div class="label">지표 이름</div><p class="caption">출처 또는 기준</p></div>
+        <div class="stat"><div class="num">3.2배</div><div class="label">지표 이름</div><p class="caption">출처 또는 기준</p></div>
+        <div class="stat"><div class="num">1위</div><div class="label">지표 이름</div><p class="caption">출처 또는 기준</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 -->
+  <section class="page dark center no-number">
+    <h2>핵심 메시지 한 문장</h2>
+    <p class="lead">다음 단계 또는 감사 인사</p>
+  </section>
+
+</main>
+<button class="present-btn" type="button" aria-label="발표 모드">▶ 발표</button>
+<script>
+/* 표시 엔진 — 수정하지 말 것 */
+(function () {
+  var deck = document.querySelector('.deck');
+  document.querySelectorAll('.deck > .page').forEach(function (p) {
+    var f = document.createElement('div'); f.className = 'page-frame'; p.before(f); f.appendChild(p);
+  });
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.page-frame'));
+  var cur = 0, body = document.body;
+  function fit() {
+    var p = document.querySelector('.page'); if (!p) return;
+    var w = p.offsetWidth, h = p.offsetHeight;
+    var s = body.classList.contains('present')
+      ? Math.min(innerWidth / w, innerHeight / h)
+      : Math.min(1, (document.documentElement.clientWidth - 32) / w);
+    deck.style.setProperty('--scale', s);
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(frames.length - 1, i));
+    frames.forEach(function (f, k) { f.classList.toggle('current', k === cur); });
+  }
+  function toggle() { body.classList.toggle('present'); show(cur); fit(); }
+  addEventListener('resize', fit);
+  addEventListener('keydown', function (e) {
+    if (e.key === 'p' || e.key === 'P') return toggle();
+    if (!body.classList.contains('present')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].indexOf(e.key) > -1) show(cur + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) > -1) show(cur - 1);
+    else if (e.key === 'Escape') toggle();
+  });
+  deck.addEventListener('click', function (e) {
+    if (body.classList.contains('present')) show(cur + (e.clientX > innerWidth / 2 ? 1 : -1));
+  });
+  document.querySelector('.present-btn').addEventListener('click', toggle);
+  fit(); show(0);
+})();
+</script>
+</body>
+</html>
