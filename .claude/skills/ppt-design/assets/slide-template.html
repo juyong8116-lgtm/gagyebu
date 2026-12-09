@@ -80,6 +80,7 @@ body.present .present-btn:hover { opacity: .9; }
   --c-primary: #12355B;   /* 주 색 (어두운 페이지 배경, 제목) */
   --c-accent: #C2410C;    /* 강조 색 (숫자, 핵심 단어) — 한 페이지에 한두 곳만 */
   --c-accent-on-dark: #FFA94D; /* 어두운 페이지 위의 강조 색 (대비 확보용) */
+  --c-accent-text: #8A2E0F;    /* 작은 글자용 강조 색 (흰·연한 배경 대비 7:1 이상) */
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --pad-x: 80px; --pad-top: 64px; --pad-bottom: 64px; --gap: 32px;
 }
@@ -108,7 +109,7 @@ p, li { font-size: 26px; line-height: 1.5; }
 ul { padding-left: 1.2em; } li + li { margin-top: 10px; }
 .muted { color: var(--c-muted); }
 .caption { font-size: 18px; color: var(--c-muted); }
-.accent { color: var(--c-accent); }
+.accent { color: var(--c-accent-text); }
 
 .content { flex: 1; min-height: 0; margin-top: var(--gap); display: flex; flex-direction: column; gap: var(--gap); }
 .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }

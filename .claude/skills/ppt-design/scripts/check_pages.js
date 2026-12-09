@@ -11,8 +11,9 @@
  *   4. 최소 글자 크기: 모든 글자 PPT 18px·보고서 9pt, 본문(p·li) PPT 24px·보고서 11pt
  *      글자와 배경의 명도 대비 (시인성 기준 WCAG AAA: 보통 7:1, 큰 글자 4.5:1)
  *   5. 휴대폰 너비(390px)에서 가로 스크롤이 생기지 않는가
- *   6. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
- *   7. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
+ *   6. 겹침: 글자끼리 겹치거나 SVG 선(line)이 글자를 가로지르지 않는가
+ *   7. 등장 효과 규칙: PPT에만, 알려진 효과 이름, draw·ring 의 pathLength, transform 충돌, 2초 이내
+ *   8. (--pdf) 인쇄했을 때 PDF 쪽수가 페이지 수와 같은가
  * 검사와 스크린샷은 '움직임 줄이기' 상태, 곧 등장 효과가 끝난 최종 모습으로 한다.
  * --out 을 주면 페이지마다 page-01.png … 스크린샷을 저장한다.
  * 문제가 있으면 목록을 출력하고 종료 코드 1로 끝난다.
@@ -37,7 +38,7 @@ const pdfPath = opt("--pdf");
 
   // ---- 데스크톱 너비에서 배율 1로 검사 ----
   // 움직임 줄이기 설정으로 열어 등장 효과가 끝난 최종 모습을 검사한다
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await page.goto(url);
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.evaluate(() => document.querySelector(".deck").style.setProperty("--scale", "1"));
@@ -51,6 +52,7 @@ const pdfPath = opt("--pdf");
     const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
     pages.forEach((p, i) => {
       const n = i + 1;
+      p.scrollIntoView({ block: "start" }); // 화면 안에 두어야 겹침(맨 위 요소) 판정이 된다
       const w = p.offsetWidth, h = p.offsetHeight;
       out.pages.push([w, h]);
       const isSlide = w > h;
@@ -101,6 +103,47 @@ const pdfPath = opt("--pdf");
           out.issues.push(`p${n}: 상자 안에서 내용이 잘림 <${label}> "${text}"`);
         }
       }
+      // ---- 겹침: 글자끼리, 또는 SVG 선이 글자를 가로지름 ----
+      const boxes = [];
+      for (const el of p.querySelectorAll("*")) {
+        if (el.closest(".bleed")) continue;
+        if (![...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) continue;
+        const rects = el instanceof SVGElement ? [el.getBoundingClientRect()] : [...el.getClientRects()];
+        rects.forEach((r) => r.width > 0 && r.height > 0 && boxes.push({ el, r }));
+      }
+      const hit = (a, b, pad) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > pad && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > pad;
+      const said = new Set();
+      const short = (el) => (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 20);
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const A = boxes[i], B = boxes[j];
+        if (A.el === B.el || A.el.contains(B.el) || B.el.contains(A.el)) continue;
+        if (!hit(A.r, B.r, 3)) continue;
+        const key = [short(A.el), short(B.el)].join("|");
+        if (said.has(key)) continue; said.add(key);
+        out.issues.push(`p${n}: 글자끼리 겹침 "${short(A.el)}" ↔ "${short(B.el)}"`);
+      }
+      for (const ln of p.querySelectorAll("svg line")) {
+        if (ln.closest(".bleed") || getComputedStyle(ln).stroke === "none") continue;
+        const lr = ln.getBoundingClientRect();
+        const thin = { left: lr.left - 1, right: lr.right + 1, top: lr.top - 1, bottom: lr.bottom + 1 };
+        const svg = ln.ownerSVGElement;
+        for (const b of boxes) {
+          if (!(b.el instanceof SVGElement) || b.el.ownerSVGElement !== svg) continue;
+          // 글자 상자의 위아래 20%는 여백으로 보고 가운데 부분만 본다
+          const core = { left: b.r.left, right: b.r.right, top: b.r.top + b.r.height * 0.2, bottom: b.r.bottom - b.r.height * 0.2 };
+          if (!hit(thin, core, 0.5)) continue;
+          // 교차 지점에서 선 위에 칠해진 도형(원·사각형 등)이 있으면 선이 가려진 것이므로 통과
+          const x = (Math.max(thin.left, core.left) + Math.min(thin.right, core.right)) / 2;
+          const y = (Math.max(thin.top, core.top) + Math.min(thin.bottom, core.bottom)) / 2;
+          const stack = document.elementsFromPoint(x, y);
+          const li = stack.indexOf(ln);
+          const covered = li > 0 && stack.slice(0, li).some((e) => e instanceof SVGGeometryElement && !(e instanceof SVGLineElement) && getComputedStyle(e).fill !== "none");
+          if (!covered) out.issues.push(`p${n}: 선이 글자를 가로지름 "${short(b.el)}" — 라벨을 선 위나 아래로 옮길 것`);
+        }
+      }
+
       // ---- 등장 효과 규칙 ----
       const anims = [...p.querySelectorAll("[data-anim]")];
       const known = ["fade", "fade-up", "pop", "grow-x", "grow-y", "draw", "ring"];

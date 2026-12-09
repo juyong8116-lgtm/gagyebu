@@ -39,6 +39,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   --c-line: #D5DCE4;
   --c-primary: #12355B;
   --c-accent: #C2410C;
+  --c-accent-text: #8A2E0F;   /* 작은 글자용 강조 색 (대비 7:1 이상) */
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --pad-x: 20mm; --pad-top: 22mm; --pad-bottom: 22mm; --gap: 7mm;
 }
@@ -70,7 +71,7 @@ section.block > * + * { margin-top: 2.5mm; }
 ul, ol { padding-left: 1.3em; } li + li { margin-top: 1mm; }
 .muted { color: var(--c-muted); }
 .caption { font-size: 9pt; color: var(--c-muted); line-height: 1.5; }
-.accent { color: var(--c-accent); }
+.accent { color: var(--c-accent-text); }
 
 .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
 .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
